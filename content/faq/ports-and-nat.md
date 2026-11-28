@@ -6,7 +6,7 @@ keywords: ["10999","11000","9527","端口","安全组","NAT","房间","洞穴"]
 errorCodes: []
 relatedDocs: ["docs/install-docker.md"]
 order: 4
-sourceRef: "a9dd271055a8fbba857b0c2c45c9ca2f7fe471d9"
+sourceRef: "968f3e8c50972b613294d576065105c2d6d3f912"
 ---
 
 | 用途 | 协议 | 默认端口 | 何时需要 |

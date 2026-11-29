@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+## [0.23.1] - 2026-11-29
+
+### Fixed
+
+- 托管世界配置遇到不支持安全编辑的旧覆盖项时，仍可加载其他世界；问题世界显示具体文件与配置项并设为只读，保留原配置。
+- 修复浅色主题下控制台游戏输出与深色日志背景对比不足的问题。
+
 ## [0.23.0] - 2026-11-28
 
 ### Added
@@ -1325,7 +1332,9 @@
 - DST 房间 / 世界 / Mod 管理
 - 面板与 DST 镜像 GHCR 发布（`v*` tag）
 
-[Unreleased]: https://github.com/PMAT77/bubble-shark-panel/compare/v0.22.5...HEAD
+[Unreleased]: https://github.com/PMAT77/bubble-shark-panel/compare/v0.23.1...HEAD
+[0.23.1]: https://github.com/PMAT77/bubble-shark-panel/compare/v0.23.0...v0.23.1
+[0.23.0]: https://github.com/PMAT77/bubble-shark-panel/compare/v0.22.5...v0.23.0
 [0.22.5]: https://github.com/PMAT77/bubble-shark-panel/compare/v0.22.4...v0.22.5
 [0.22.4]: https://github.com/PMAT77/bubble-shark-panel/compare/v0.22.3...v0.22.4
 [0.20.5]: https://github.com/PMAT77/bubble-shark-panel/compare/v0.20.4...v0.20.5

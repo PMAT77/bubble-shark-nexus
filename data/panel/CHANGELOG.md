@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+## [0.23.2] - 2026-11-29
+
+### Changed
+
+- 世界配置的只读诊断提示可关闭，并记住每个世界的关闭状态；问题配置未变化时不再重复显示。
+- 托管世界配置兼容数字型 `worldseed`，按安全的种子格式读取并在保存时规范化为字符串。
+
 ## [0.23.1] - 2026-11-29
 
 ### Fixed
@@ -1332,7 +1339,8 @@
 - DST 房间 / 世界 / Mod 管理
 - 面板与 DST 镜像 GHCR 发布（`v*` tag）
 
-[Unreleased]: https://github.com/PMAT77/bubble-shark-panel/compare/v0.23.1...HEAD
+[Unreleased]: https://github.com/PMAT77/bubble-shark-panel/compare/v0.23.2...HEAD
+[0.23.2]: https://github.com/PMAT77/bubble-shark-panel/compare/v0.23.1...v0.23.2
 [0.23.1]: https://github.com/PMAT77/bubble-shark-panel/compare/v0.23.0...v0.23.1
 [0.23.0]: https://github.com/PMAT77/bubble-shark-panel/compare/v0.22.5...v0.23.0
 [0.22.5]: https://github.com/PMAT77/bubble-shark-panel/compare/v0.22.4...v0.22.5

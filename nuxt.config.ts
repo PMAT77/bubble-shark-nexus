@@ -14,10 +14,15 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'zh-CN' },
-      meta: [{ name: 'theme-color', content: '#f7f6f8' }],
-      link: [{ rel: 'icon', type: 'image/png', href: faviconURL }]
+      meta: [{ name: 'theme-color', content: '#f4f8fa' }],
+      link: [{ rel: 'icon', type: 'image/png', href: faviconURL }],
+      script: [
+        {
+          innerHTML: "try{var t=localStorage.getItem('bsp-nexus-theme');if(t==='dark'){document.documentElement.dataset.theme='dark';var m=document.querySelector('meta[name=\"theme-color\"]');if(m)m.setAttribute('content','#07131c')}}catch(e){}"
+        }
+      ]
     }
   },
-  nitro: { prerender: { routes: ['/', '/install', '/faq', '/robots.txt', '/sitemap.xml'], failOnError: true } },
+  nitro: { prerender: { routes: ['/', '/install', '/faq', '/changelog', '/robots.txt', '/sitemap.xml'], failOnError: true } },
   typescript: { strict: true }
 })

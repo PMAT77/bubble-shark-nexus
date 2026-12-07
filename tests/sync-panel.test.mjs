@@ -24,7 +24,7 @@ async function fixture(t, metadataOverrides = {}, sha = baseline.sourceRef) {
       calls.push(path)
       if (path.startsWith('releases/')) return {
         tag_name: baseline.version, published_at: baseline.releasedAt, draft: false, prerelease: false,
-        assets: [baseline.nativeAsset, baseline.dockerAsset].map(url => ({ name: url.split('/').at(-1), browser_download_url: url })),
+        assets: [baseline.nativeAsset, baseline.dockerAsset, baseline.nasComposeAsset].map(url => ({ name: url.split('/').at(-1), browser_download_url: url })),
         ...metadataOverrides
       }
       if (path.startsWith('git/ref/tags/')) return { object: { type: 'tag', sha: 'a'.repeat(40) } }
@@ -59,6 +59,8 @@ test('explicit tag resolves annotated tags, writes the baseline and repeats with
   const options = { root, tag: baseline.version, expectedSha: baseline.sourceRef }
   await syncPanel(options, dependencies)
   assert.equal(calls[0], `releases/tags/${baseline.version}`)
+  assert.equal(sourcePaths.length, 15)
+  assert.equal(faqSeeds.length, 15)
   const first = await Promise.all(generatedPaths.map(path => readFile(join(root, path))))
   assert.deepEqual(await readFile(join(root, 'public/logo/shark.png')), brandLogo)
   assert.deepEqual(await readFile(join(root, 'public/favicon.png')), brandLogo)
@@ -79,7 +81,7 @@ test('a newer formal Release advances version, source SHA and installer checksum
   parts[2]++
   const tag = `v${parts.join('.')}`
   const sha = 'b'.repeat(40)
-  const assets = [baseline.nativeAsset, baseline.dockerAsset].map(url => {
+  const assets = [baseline.nativeAsset, baseline.dockerAsset, baseline.nasComposeAsset].map(url => {
     const browser_download_url = url.replaceAll(baseline.version, tag)
     return { name: browser_download_url.split('/').at(-1), browser_download_url }
   })
@@ -95,6 +97,7 @@ test('a newer formal Release advances version, source SHA and installer checksum
   assert.notEqual(release.installerSha256, baseline.installerSha256)
   assert.ok(release.nativeAsset.includes(tag))
   assert.ok(release.dockerAsset.includes(tag))
+  assert.ok(release.nasComposeAsset.includes(tag))
 })
 
 test('SHA mismatch and moved existing tags fail before writing sources', async t => {

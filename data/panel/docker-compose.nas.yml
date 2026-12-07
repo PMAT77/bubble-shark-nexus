@@ -1,0 +1,27 @@
+services:
+  bubbleshark:
+    # 默认锁定官方版本 tag；国内直连 GHCR 较慢时可替换为国内镜像源或使用 :latest
+    # 例如：registry.cn-hangzhou.aliyuncs.com/<namespace>/bubblesharkpanel:latest
+    image: ghcr.io/pmat77/bubblesharkpanel:v1.1.0
+    container_name: bubblesharkpanel
+    restart: unless-stopped
+    network_mode: host              # 飞牛/群晖/绿联/Unraid 首选；极空间等请注释本行并启用下方 ports
+    # ports:
+    #   - "9527:9527"               # 面板 Web 端口（bridge 模式）
+    #   - "10999-11004:10999-11004/udp"  # DST 游戏与分片通信 UDP 端口段（按实例数扩展）
+    stop_grace_period: 30s          # 必须保留：容器停止时预留 DST 落盘保存时间，防回档坏档
+    environment:
+      TZ: Asia/Shanghai
+      PUID: "1000"                  # 飞牛/绿联通常 1000，群晖一般 1026，留空则以 root 运行
+      PGID: "1000"                  # 飞牛 fnOS 常为 1001（Users 组，可用 id 命令确认），群晖通常 100
+      BSP_RUNTIME_MODE: embedded    # 单容器直管模式（无需 docker.sock）
+      BSP_DATA_ROOT: /data          # 统一持久化根目录（必须挂载在 NAS 本地存储池，禁挂 NFS/SMB）
+      BSP_NETWORK_PROFILE: cn       # 国内网络预设优化（自动提升 SteamCMD 重试次数）
+      SERVER_PORT: "9527"           # host 模式面板端口（避开 8888 常见冲突）
+      ADMIN_USERNAME: superadmin
+      ADMIN_PASSWORD: ""            # 留空将自动生成强密码并写入 /data/panel/admin-credentials.txt
+      FORCE_PASSWORD_CHANGE: "0"
+      # BSP_STEAM_HTTPS_PROXY: http://127.0.0.1:7890
+      # BSP_STEAMCMD_HTTPS_PROXY: http://127.0.0.1:7890
+    volumes:
+      - ./data:/data                # 修改冒号左侧为 NAS 本地存储池目录（如 /vol1/1000/docker/bubbleshark）

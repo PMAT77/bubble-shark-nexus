@@ -1,12 +1,12 @@
 # BubbleShark Nexus
 
-BubbleSharkPanel 的产品入口、安装中心与常见问题站点。面向《饥荒联机版》自托管服务器服主，使用 Nuxt 4、Nuxt Content 3、Tailwind CSS 4、Vue 3 与 TypeScript。
+BubbleSharkPanel 的官方产品入口、安装中心、版本动态与常见问题站点。面向《饥荒联机版》（DST）自托管服务器与家庭 NAS 服主，使用 Nuxt 4、Nuxt Content 3、Tailwind CSS 4、Vue 3 与 TypeScript 构建。
 
-当前为项目初始化版本：已建立三个页面、安装配置器、9 条来源可追溯的 FAQ、静态构建和 Release 同步基础。完整 V1 交付清单见 [计划审查](docs/plan-review.md)。
+当前已对齐 **BubbleSharkPanel `v1.1.0`（Stable）** 基线，支持 **深海海雾浅色 / 深渊声呐暗色** 双主题切换，覆盖 Docker、NAS 单容器（`embedded`）与 Native systemd 三大部署模式，并提供 15 条来源可追溯的 FAQ 与版本更新日志。
 
 ## 本地运行
 
-需要 Node.js 24+ 与 pnpm 10.33.0。Nuxt Content 使用 Node 内置 SQLite。
+需要 Node.js 22.12+（推荐 24）与 pnpm 10.33.0。Nuxt Content 使用 Node 内置 SQLite。
 
 ```sh
 pnpm install
@@ -23,28 +23,27 @@ pnpm generate
 pnpm preview
 ```
 
-静态产物位于 `.output/public`。`pnpm preview` 使用 Nuxt 的静态预览命令，首次运行可能下载 `serve`。
-
-部署到全新 Debian 12 服务器见 [静态网站部署步骤](docs/debian-deployment.md)，配套 Nginx 配置位于 `deploy/nginx-nexus.conf`。
+静态产物位于 `.output/public`。部署到全新 Debian 12 服务器见 [静态网站部署步骤](docs/debian-deployment.md)，配套 Nginx 配置位于 `deploy/nginx-nexus.conf`。
 
 ## 页面
 
 | 路由 | 内容 |
 | --- | --- |
-| `/` | 产品介绍、开服步骤、核心能力、部署方式与社区入口 |
-| `/install` | Docker / Native、国内 / 海外、可选防火墙配置、体检命令、首次登录与端口 |
-| `/faq` | 按分类、标题、正文、关键词和错误提示搜索；问题锚点与原文出处 |
+| `/` | 产品介绍、深海声呐视窗、面板能力实景与交互视图、四步开服、三模式部署对比与社区/开源服务入口 |
+| `/install` | Docker / NAS 单容器（6 平台预设生成 `docker-compose.nas.yml`） / Native systemd 配置器、首次登录凭据（含 NAS `admin-credentials.txt`）、端口表与环境自检 |
+| `/faq` | 15 条跨主题 FAQ，支持分类筛选、高频标签、关键词/错误码搜索、问题锚点复制与上游原文出处 |
+| `/changelog` | 解析同步自上游的 `CHANGELOG.md`，展示 1.x 兼容承诺与从早期 Beta 到稳定版的完整版本演进 |
 
 ## Panel 内容基线
 
-Panel 本地参考目录为 `../bubble-shark-panel`，官方仓库为 [PMAT77/bubble-shark-panel](https://github.com/PMAT77/bubble-shark-panel)。
+Panel 官方仓库为 [PMAT77/bubble-shark-panel](https://github.com/PMAT77/bubble-shark-panel)。
 
 ```sh
 # 从 GitHub 最新非预发布 Release 同步
 pnpm sync:panel
 
 # 同步指定正式版本，可核对完整 commit SHA
-pnpm sync:panel --tag v0.15.4 --expected-sha 24a9a42dacd3708f7219b29fb0d46ba928225c71
+pnpm sync:panel --tag v1.1.0 --expected-sha f1f03f494618f83ed2d1da7a0cba81b8f492d049
 
 # 从本地仓库读取该 Release 的精确 git blob
 pnpm sync:panel --local ../bubble-shark-panel
@@ -54,12 +53,10 @@ pnpm sync:panel --local ../bubble-shark-panel
 
 同步输出：
 
-- `data/release.json`：版本、安装器 URL 与 SHA-256、端口、环境要求、资源与来源摘要。
-- `data/panel/`：对应 commit 的 README、安装器、部署、迁移、内存、安全、变更记录与品牌素材原文。
-- `content/faq/`：依据原文章节生成的 FAQ 种子内容；同步时覆盖，请在 `scripts/panel-baseline.mjs` 中维护生成规则。
+- `data/release.json`：版本、安装器 URL 与 SHA-256、NAS Compose 资产与校验、端口、环境要求、预览图、赞助信息与来源摘要。
+- `data/panel/`：对应 commit 的 15 份上游文档、安装脚本、NAS Compose 模板、术语表、变更记录与品牌素材原文。
+- `content/faq/`：依据原文章节生成的 15 条 FAQ 内容；同步时覆盖，请在 `scripts/panel-baseline.mjs` 中维护生成规则。
 - `public/logo/shark.png`、`public/favicon.png`：Panel 品牌素材。
-
-安装命令先下载并校验安装器，再执行。下载失败或校验失败时不会继续安装。`--check` 不修改目标系统；下载步骤会在当前目录保存脚本。
 
 `pnpm check:baseline` 检查来源哈希、提取事实与生成 FAQ 的一致性。常规开发和构建使用已提交的快照，无需访问 GitHub。
 
@@ -73,24 +70,9 @@ NUXT_PUBLIC_SITE_URL=https://your-domain.example
 
 配置后重新生成静态站点，生成正式 canonical、OpenGraph URL、sitemap 与 robots。未配置域名时，robots 默认禁止索引且不会生成虚构的 canonical。
 
-推送到 `main` 后，`.github/workflows/deploy-pages.yml` 会执行同一组检查、生成 `.output/public` 并发布到 GitHub Pages。首次发布默认使用 `https://pmat77.github.io/bubble-shark-nexus/`，无需配置仓库变量。
+推送到 `main` 后，`.github/workflows/deploy-pages.yml` 会执行同一组检查、生成 `.output/public` 并发布到 GitHub Pages。首次发布默认使用 `https://pmat77.github.io/bubble-shark-nexus/`；自定义域名 `https://bubble-shark.online` 通过仓库变量配置 `NEXUS_APP_BASE_URL=/` 与 `NEXUS_SITE_URL=https://bubble-shark.online`。
 
-在仓库 **Settings → Pages** 中将发布源设为 **GitHub Actions**。若以后迁移到根域名 `https://bubble-shark.online`，在域名通过 Pages 验证并完成 DNS 切换后，添加以下仓库变量并重新运行部署工作流：
-
-```text
-NEXUS_APP_BASE_URL=/
-NEXUS_SITE_URL=https://bubble-shark.online
-```
-
-根域名需要改为 GitHub Pages 的四条 A 记录：`185.199.108.153`、`185.199.109.153`、`185.199.110.153`、`185.199.111.153`；`www.bubble-shark.online` 使用指向 `pmat77.github.io` 的 CNAME。使用 Actions 发布时无需提交 `CNAME` 文件。
-
-`.github/workflows/ci.yml` 执行常规验证并上传构建 artifact。`.github/workflows/sync-panel.yml` 接收 `panel-release` dispatch 或手动触发，检查通过后自动提交生成文件并推送 `main`，触发 CI 与 GitHub Pages 部署。无文件变化时不提交；同步或检查失败时不推送。
-
-自动同步需要仅授权 `bubble-shark-nexus`、具有 `Contents: Read and write` 权限的 fine-grained PAT。在 Panel 仓库的 Actions Secrets 中保存为 `NEXUS_DISPATCH_TOKEN`，在 Nexus 仓库中保存为 `NEXUS_SYNC_TOKEN`。`main` 必须允许自动提交直接推送。默认 `GITHUB_TOKEN` 推送不会触发后续 push 工作流，不能替代同步推送凭据。
-
-上线顺序为合入 Nexus 接收工作流、配置两个 Secrets、合入 Panel 通知 job。Panel 在 Release 资源上传成功后发送 tag 和 commit SHA。GitHub 上的完整自动链路仍待验收。
-
-补同步可在 Actions → Sync Panel Release → Run workflow 中选择 `main`，填写正式 tag；留空同步最新正式 Release。通知失败时重跑 Panel 的 Notify Nexus job；同步失败或推送冲突时重新运行 Nexus 同步；Pages 部署失败时重跑 Deploy GitHub Pages。验收需要确认部署成功，以及线上版本与复制出的安装命令对应目标 Release。
+`.github/workflows/ci.yml` 执行常规验证并上传构建 artifact。`.github/workflows/sync-panel.yml` 接收 `panel-release` dispatch 或手动触发，检查通过后自动提交生成文件并推送 `main`，触发 CI 与 GitHub Pages 部署。
 
 ## 文档与许可
 

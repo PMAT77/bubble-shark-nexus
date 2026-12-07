@@ -2,25 +2,35 @@
 slug: "first-password"
 title: "初始账号和密码在哪里？"
 category: "登录"
-keywords: ["superadmin","密码","登录","ADMIN_PASSWORD"]
+keywords: ["superadmin","密码","登录","ADMIN_PASSWORD","admin-credentials.txt"]
 errorCodes: []
-relatedDocs: ["docs/install-docker.md"]
-order: 3
-sourceRef: "3263d0a684c3dd8cfe527c0aaa0c871de09ea86b"
+relatedDocs: ["docs/install-docker.md","docs/install-nas.md"]
+order: 5
+sourceRef: "f1f03f494618f83ed2d1da7a0cba81b8f492d049"
 ---
 
-管理员名默认 `superadmin`，初始密码由安装器随机生成，安装摘要里会直接打印出来。首次登录会强制改密，改密要求 8-64 位且包含大小写字母、数字与特殊字符。
+### Linux（Docker / Native）
 
-安装摘要已滚走时，从 `panel.env` 读：
+管理员账号默认为 `superadmin`，初始随机密码会在安装摘要打印；首次登录强制改密（8–64 位，须含大小写字母、数字与特殊字符），改密完成后自动清理磁盘凭据文件。
+
+从 `panel.env` 找回初始密码：
 
 ```bash
 sudo sed -n 's/^ADMIN_PASSWORD=//p' /opt/bubblesharkpanel/panel.env
 ```
 
-如果登录提示密码错误，说明容器没收到这个变量（旧版 compose 或手动 `docker run` 漏了 `-e`），改读容器内的凭据文件：
+若手动运行容器漏传环境变量导致密码不匹配，读取容器内凭据文件：
 
 ```bash
 docker exec bubblesharkpanel-panel cat /app/data/admin-credentials.txt
 ```
 
-首次登录会拦到改密页，改完凭据文件自动删除。
+### NAS 单容器（embedded）
+
+当 `ADMIN_PASSWORD` 留空且数据库尚无管理员记录时，面板在首次启动时生成随机强密码并写入：
+
+```text
+<挂载的数据目录>/panel/admin-credentials.txt
+```
+
+该文件权限为 `0600`，密码不会打印到容器标准输出日志（`docker logs`），避免在 NAS 日志界面明文留存。在 NAS 文件管理或 SSH 中查看该文件完成首次登录；登录并修改密码后，面板会自动删除该凭证文件。

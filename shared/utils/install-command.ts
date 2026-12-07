@@ -39,3 +39,27 @@ export function buildInstallCommand(release: InstallRelease, options: InstallOpt
     `sudo env BSP_RELEASE_TAG="\${tag}" bash "install-\${tag}.sh" ${flags.join(' ')}`
   ].join('\n')
 }
+
+export interface NasDownloadRelease {
+  version: string
+  nasComposeAsset: string
+  nasComposeSha256: string
+  githubProxy: string
+}
+
+export function buildNasDownloadCommand(release: NasDownloadRelease, network: 'cn' | 'global'): string {
+  if (!/^v\d+\.\d+\.\d+$/.test(release.version)) throw new Error('Unsupported release tag')
+  if (!/^[a-f0-9]{64}$/.test(release.nasComposeSha256)) throw new Error('Invalid NAS compose checksum')
+  if (!['cn', 'global'].includes(network)) throw new Error('Unsupported network option')
+  const asset = new URL(release.nasComposeAsset)
+  const proxy = new URL(release.githubProxy)
+  if (asset.protocol !== 'https:' || asset.hostname !== 'github.com' || proxy.protocol !== 'https:') throw new Error('Invalid NAS compose source')
+  const url = network === 'cn' ? `${proxy.href.replace(/\/$/, '')}/${asset.href}` : asset.href
+  if (/["'$`\s\\]/.test(url)) throw new Error('Unsafe download URL')
+  return [
+    `curl -fL --retry 3 -o "docker-compose.nas.yml" "${url}" &&`,
+    `printf '%s\\n' "${release.nasComposeSha256}  docker-compose.nas.yml" | sha256sum -c - &&`,
+    `mkdir -p ./data &&`,
+    `docker compose -f docker-compose.nas.yml up -d`
+  ].join('\n')
+}

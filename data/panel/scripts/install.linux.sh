@@ -69,7 +69,7 @@ PANEL_DB_FILENAME="${PANEL_DB_FILENAME:-bubblesharkpanel.sqlite}"
 PANEL_NATIVE_SERVICE="${BSP_NATIVE_SERVICE:-bubblesharkpanel.service}"
 
 SCRIPT_NAME="$(basename "$0")" # 当前脚本名称（用于日志展示）。
-BSP_RELEASE_TAG="${BSP_RELEASE_TAG:-${PANEL_IMAGE_TAG:-v0.23.2}}" # 默认安装的不可变 Release；同时锁定安装资源与镜像版本。
+BSP_RELEASE_TAG="${BSP_RELEASE_TAG:-${PANEL_IMAGE_TAG:-v1.1.0}}" # 默认安装的不可变 Release；同时锁定安装资源与镜像版本。
 INSTALLER_REPO_RAW="${INSTALLER_REPO_RAW:-}" # 兼容旧变量：指定单一安装资源源（为空时使用 INSTALLER_REPO_MIRRORS）。
 # GitHub 资源加速代理（前缀拼接型）：安装资源与 Native 包共用；BSP_GITHUB_PROXY 可强制指定单一节点。
 GITHUB_PROXY_SITES="${GITHUB_PROXY_SITES:-https://gh-proxy.com/,https://ghfast.top/,https://ghproxy.com/}"
@@ -77,7 +77,7 @@ BSP_GITHUB_PROXY="${BSP_GITHUB_PROXY:-}" # 强制指定 GitHub 加速代理（�
 INSTALLER_REPO_MIRRORS="${INSTALLER_REPO_MIRRORS:-}" # 安装资源镜像池；为空时由 init_installer_repo_pool 按代理清单生成。
 # 校验对象是镜像源提供的 git blob 原始字节（LF）；改动 compose 后必须同步更新此处。
 # 历史 pin eb30aeae... 与 v0.1.4 tag 内 compose blob（a34665e2...）不匹配，导致严格校验必然失败。
-INSTALLER_ASSET_SHA256_DOCKER_COMPOSE_YML="${INSTALLER_ASSET_SHA256_DOCKER_COMPOSE_YML:-83433546f6c457bb57e4ec7264fa102a3ea25d725cf96eac80c738a3d94eda6c}"
+INSTALLER_ASSET_SHA256_DOCKER_COMPOSE_YML="${INSTALLER_ASSET_SHA256_DOCKER_COMPOSE_YML:-2784382d7f217bd39848a82b6bc75536909a903d813765da7c637ff7004d7676}"
 INSTALLER_ASSET_SHA256_DOCKER_COMPOSE_BIND_YML="${INSTALLER_ASSET_SHA256_DOCKER_COMPOSE_BIND_YML:-2ca65c80ee02cfb08e3aec26ae17dabb38296e825147a43896bc7daf1cb07d65}"
 # Debian 12 等发行版源不含 Compose v2 时，从 docker/compose GitHub Release 自动补装 CLI 插件。
 # 摘要与官方 .sha256 / checksums.txt 资产双源核对；升级插件版本时需同步替换版本号与两个摘要。
@@ -245,7 +245,7 @@ PREFLIGHT_WARNINGS=0 # 体检中「警告」的条目数（只提示，不中止
 PREFLIGHT_NEXT_STEP="" # 体检给出的第一步建议；失败时由收尾逻辑打印出来。
 PREFLIGHT_REPORT_LINES=() # 体检报告的每一行；安装模式下整段追加到状态文件。
 INSTALL_STARTED_AT=0 # 体检通过时的 epoch 秒，用于摘要里的安装耗时。
-# 离线镜像包约 227 MB，远大于安装资源；单次下载上限必须单独放宽，否则弱网下会被 45 秒掐断。
+# 离线镜像包约 242 MB，远大于安装资源；单次下载上限必须单独放宽，否则弱网下会被 45 秒掐断。
 OFFLINE_IMAGE_MAX_TIME_SECONDS="${OFFLINE_IMAGE_MAX_TIME_SECONDS:-1800}"
 
 # 基础日志函数，统一输出格式。
@@ -2931,7 +2931,7 @@ download_release_offline_image() {
   fi
   target_path="${target_dir}/${filename}"
 
-  log_info "正在下载离线镜像包 ${filename}（约 227 MB，单次下载上限 ${OFFLINE_IMAGE_MAX_TIME_SECONDS}s）..."
+  log_info "正在下载离线镜像包 ${filename}（约 242 MB，单次下载上限 ${OFFLINE_IMAGE_MAX_TIME_SECONDS}s）..."
   # build_github_url_variants 返回逗号分隔列表，必须按逗号切分：用默认 IFS 会把整串
   # 当成一个 URL（"a,b,c" 里的逗号不是分隔符），下载必然失败。
   for source in $(build_github_url_variants "${asset_url}" | tr ',' '\n'); do
@@ -2978,7 +2978,7 @@ import_release_offline_image() {
     OFFLINE_IMAGE_IMPORTED=1
     return 0
   fi
-  log_info "正在导入离线镜像包（约 560 MB）..."
+  log_info "正在导入离线镜像包（约 614 MB）..."
   if ! run_as_root docker load -i "${RELEASE_OFFLINE_IMAGE_PATH}"; then
     log_error "docker load 失败：${RELEASE_OFFLINE_IMAGE_PATH}"
     return 1

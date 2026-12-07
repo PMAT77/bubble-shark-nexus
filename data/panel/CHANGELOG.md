@@ -4,6 +4,93 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-07
+
+### Added
+
+- 新增 `BSP_RUNTIME_MODE=embedded` 单容器（NAS）直管运行模式、[`docker-compose.nas.yml`](docker-compose.nas.yml) 模板与 [NAS 单容器安装指南](docs/install-nas.md)，无需挂载宿主机 `/var/run/docker.sock` 即可在飞牛、群晖、绿联、极空间、Unraid 等 NAS 托管面板、SteamCMD 与游戏进程。
+- 新增实例「随面板自启」（`auto_start`）开关（仅在 `embedded` 模式下显示），支持容器启动后按错峰队列自动拉起已启用实例，并在启动阶段静默对账残留运行状态。
+- 新增容器 cgroup v2/v1 内存限额探测、`/proc/self/mountinfo` 网络文件系统识别与 `BSP_NETWORK_PROFILE=cn`（SteamCMD 默认 8 轮重试）支持。
+- Release 发布资产附带 [`docker-compose.nas.yml`](docker-compose.nas.yml) 与对应 `.sha256` 校验文件。
+
+### Changed
+
+- 统一镜像接入 `tini` 与条件降权入口（`PUID` / `PGID`），单容器模式默认监听 `::`（不支持 IPv6 时自动回退 `0.0.0.0`）、首次生成的管理员密码仅写入 `0600` 凭证文件而不再打印至容器日志，内存守卫默认改为仅告警提示。
+- 单容器模式下执行「恢复面板数据」退出前先取消待执行自启队列，并向运行中 DST 分片发送 `c_shutdown(true)` 优雅停服存盘后再重启加载新数据库。
+- 系统设置、运行环境卡片与实例详情页适配单容器（`embedded`）展示与更新引导。
+
+## [1.0.0] - 2026-12-07
+
+BubbleSharkPanel 首个稳定版本，覆盖 Linux Docker 与 Native systemd 双模式部署、多实例与多世界管理（含交互地形图与入口配对）、Mod 管理、玩家与控制台、热备份与数据库快照恢复、53 项细粒度 RBAC 与操作审计及国内网络适配。
+
+- **1.x 兼容策略**：1.x 范围内保持 HTTP 接口、`panel.env` 配置项与数据库结构向前兼容；数据库变更仅做向前兼容追加并在升级时自动迁移；破坏性变更仅在主版本（MAJOR）引入并附迁移与回滚说明。
+- **升级路径**：同模式重跑安装脚本或在面板内执行一键更新即可原地升级，保留现有实例、存档、备份与自定义配置；Docker 与 Native 模式之间不自动迁移。
+
+### Fixed
+
+- 移除多世界从世界连接确认期间产生的瞬时「暂无法验证主世界的连接状态」误导诊断提示，保留超时失败诊断与真实大厅冲突提示，详情页顶部就绪状态支持悬停查看诊断详情。
+- 限制 `modinfo.lua` 解析器的字符串导出字节上限（1 MiB）并显式采用 UTF-8 解码，防止异常 Mod 配置引起解析进程内存超限。
+
+## [0.24.5] - 2026-12-03
+
+### Changed
+
+- 世界设置页「地形图」预览（多世界与传统双分片）及「多世界入口配对」双地图模式在桌面宽屏下自适应占满页面剩余视口高度，保留 `420px` 最小高度兜底，图例侧栏等高内部滚动，已配对路线胶囊区增设柔和限高；其余配置页签与分列连线拓扑维持原有自然高度。
+- Docker 模式 SteamCMD 新增隔离式运行态持久化缓存卷（默认 `bsp-steamcmd-cache`，支持 `BSP_STEAMCMD_CACHE_VOLUME=off` 关闭），跨容器保留自更新运行态与匿名元数据缓存，消除重复解压耗时并提升冷启动连接成功率；日志与 Depot 缓存仍按次与按实例隔离，卷不可写时静默降级直连。
+- Steam 连接不可达（离线自检失败、`http error 0` 及零进度建连失败）触发快速熔断，不再等待满 5~8 轮重试；下载期断连仍完整保留断点续传重试预算。
+- SteamCMD 全局队列锁的冷却改为惰性冷却（任务结束立即释放锁，仅在下一任务启动前按需补齐冷却间隔），消除重试等待叠加与安装成功后的额外阻塞。
+- 安装日志弹窗进度条改为同步展示总体安装进度，与上方「安装进度 XX%」数值一致；系统设置 SteamCMD 诊断支持按 `BSP_STEAMCMD_HTTPS_PROXY` 探测自更新入口与 Steam 目录 API。
+
+### Fixed
+
+- 修复 Linux 宿主机非容器直接以 Docker 模式运行时误拒实例目录直连挂载的问题。
+- 修复 SteamCMD 启动参数回显、`setlocale`、资源快照子行与 `Unloading Steam API` 导致的误报异常警告和阶段倒退，补充识别 `reconfiguring` 与 `preallocating` 状态。
+- 修复 Docker 版 `app-info` 版本查询未接入全局锁与容器自更新超时被拉长至 60 分钟的问题，并在 `bridge` 模式下自动将本地回环代理改写为 `host.docker.internal`。
+- 首次安装重试跳过空备份，未安装成功的异常实例跳过后台版本查询；失败诊断补采 `connection_log.txt` 与 `appinfo_log.txt` 并细化 Steam CM 超时提示。
+- `pnpm run dev:server:stop` 补充 Linux 进程与端口停服支持，本地 `dev:docker` 启动自动透传宿主机代理至 SteamCMD 容器。
+
+## [0.24.4] - 2026-12-02
+
+### Fixed
+
+- 修复运行中实例热备份在 GNU `tar` 读取并发写入日志文件（退出码 `1`、`file changed as we read it`）时直接失败的问题，并在失败时保留 `stderr` 摘要（核心存档一致性仍由指纹校验严格保证）。
+- 通知渠道手动测试发送失败或恢复时同步更新列表 `healthStatus` 与最近错误信息。
+- 启动探针识别 `E_INVALID_TOKEN` / `Account Failed (6)`，缺失或无效 Klei 集群令牌时立即给出明确错误提示而不再等待启动超时。
+- 更新 Docker 离线镜像包与导入体积说明（约 `242 MB` / `614 MB`）。
+
+## [0.24.3] - 2026-12-02
+
+### Fixed
+
+- 校准世界地形图与交互地标的水平方向以匹配饥荒联机版右手俯视坐标系，修复面板地图相对游戏内小地图左右镜像反转的问题，并兼容旧版缓存提示重新生成。
+- 补充真机实测发现的喷气地板（260）、码头地板（263）、灰马赛克地面（269）与地毯地面（272）配色与中文图例，修复高编号非水域地块被误染海面纹理的问题。
+
+## [0.24.2] - 2026-12-02
+
+### Fixed
+
+- 修复 Docker 模式创建游戏分片容器时未设置 `ExposedPorts` 导致宿主机 UDP 游戏端口未实际暴露、玩家无法直连服务器的问题。
+
+## [0.24.1] - 2026-12-02
+
+### Fixed
+
+- 修复 Native systemd 运行时在 Linux 环境下快速重建分片单元时的身份 ABA 竞态，避免旧清理引用误删新建分片配置与控制台管道。
+
+## [0.24.0] - 2026-12-02
+
+### Changed
+
+- 世界设置页重构为顶部紧凑世界切换与管理栏，平级提供「单世界配置与地图」与「多世界入口配对」双视角，取消重复的世界下拉框与顶部多层堆叠。
+- 游戏内入口配对升级为双模式可视化工作台，支持「双地图并排点选配对」与「分列连线拓扑」，展示全部已配对与待配对入口并同步高亮双向目标；保留取消配对与离线查看能力。
+- 世界地形图升级为全幅可缩放平移交互画布，采用贴合 DST 原生小地图的手绘质感纯净底图、自绘墨线风矢量地标图标、分级默认显隐（密集资源默认收起）、虫洞互通高亮与三页签筛选侧栏；旧地图缓存自动兼容并提示重新生成，传统双世界洞穴同步开放地形图。
+
+### Fixed
+
+- 修复用户操作审计仅按 HTTP 401/403 判定拒访的问题，准确识别普通写接口返回的未认证、无权限与业务失败，过滤历史只读 POST 查询噪声，并保留登出/登录操作账号。
+- 修复配置操作栏在未单独传入重置状态时「重置」按钮恒为禁用的问题。
+- 修复多世界内置入口守卫脚本在 DST 严格模式（`strict.lua`）下读写未声明全局变量导致世界启动报 Lua 致命错误的问题。
+
 ## [0.23.2] - 2026-11-29
 
 ### Changed
@@ -1339,7 +1426,9 @@
 - DST 房间 / 世界 / Mod 管理
 - 面板与 DST 镜像 GHCR 发布（`v*` tag）
 
-[Unreleased]: https://github.com/PMAT77/bubble-shark-panel/compare/v0.23.2...HEAD
+[Unreleased]: https://github.com/PMAT77/bubble-shark-panel/compare/v0.24.1...HEAD
+[0.24.1]: https://github.com/PMAT77/bubble-shark-panel/compare/v0.24.0...v0.24.1
+[0.24.0]: https://github.com/PMAT77/bubble-shark-panel/compare/v0.23.2...v0.24.0
 [0.23.2]: https://github.com/PMAT77/bubble-shark-panel/compare/v0.23.1...v0.23.2
 [0.23.1]: https://github.com/PMAT77/bubble-shark-panel/compare/v0.23.0...v0.23.1
 [0.23.0]: https://github.com/PMAT77/bubble-shark-panel/compare/v0.22.5...v0.23.0

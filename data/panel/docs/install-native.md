@@ -2,7 +2,7 @@
 
 面板以系统级 systemd 服务运行，游戏世界以 `bsp` 用户的 systemd 用户服务运行；不安装 Docker，不使用 tmux、screen 或 PM2，适合个人服主。
 
-**环境要求**：Debian 12 或 Ubuntu 22.04 / 24.04（仅支持 apt 系 Linux），`root` 或 `sudo`，`x86_64`，至少 4 GiB 内存，根分区至少 4 GiB 空闲（需为游戏本体与存档备份预留空间）。安装器会自动安装 DST 与 SteamCMD 所需的 32 位运行库（如 `libcurl4:i386`）。Windows 仅用于本机开发调试，不是部署目标。
+**环境要求**：Debian 12 或 Ubuntu 22.04 / 24.04（仅支持 apt 系 Linux），`root` 或 `sudo`，`x86_64`，至少 4 GiB 内存，根分区至少 4 GiB 空闲（需为游戏本体与存档备份预留空间）。安装器会自动安装 DST 与 SteamCMD 所需的 32 位运行库（如 `libcurl4:i386`）。Native 模式仅支持 Linux 部署；Windows 10 / 11 个人电脑请使用 [Windows 桌面端](install-windows.md)。
 
 **自动 Swap 与内存保护**：首次安装时，若主机总内存低于 8192 MiB 且当前没有启用中的 Swap，安装器会自动创建 Swap 文件并写入 `/etc/fstab`（低于 3800 MiB 创建 4 GiB、3800–5119 MiB 创建 3 GiB、5120–8191 MiB 创建 2 GiB）；加 `--no-swap` 可关闭，显式 `BSP_SWAP_SIZE` 优先，已有 Swap 保持不变。旧部署可执行 `sudo bsp setup-swap` 与 `sudo bsp setup-memory-budget` 补配，详见[内存档位](MEMORY.md)。
 
@@ -11,24 +11,24 @@
 管道安装默认模式为 Docker，安装 Native 模式须显式指定 `--mode native`：
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.1.0/scripts/install.linux.sh" \
+curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.3.0/scripts/install.linux.sh" \
   | sudo bash -s -- --mode native
 ```
 
 拉取脚本较慢时，把 `https://raw.githubusercontent.com` 换成 `https://gh-proxy.com/https://raw.githubusercontent.com`。
 
-安装流程：安装系统依赖与 32 位运行库 → 创建 `bsp` 用户并开启 linger → 下载并校验 Native 包（内置 Node 运行时）→ 解压至 `/opt/bubblesharkpanel/releases/v1.1.0` 并原子切换 `current` 符号链接 → 安装 SteamCMD → 生成 `panel.env` → 启动服务并健康检查。
+安装流程：安装系统依赖与 32 位运行库 → 创建 `bsp` 用户并开启 linger → 下载并校验 Native 包（内置 Node 运行时）→ 解压至 `/opt/bubblesharkpanel/releases/v1.3.0` 并原子切换 `current` 符号链接 → 安装 SteamCMD → 生成 `panel.env` → 启动服务并健康检查。
 
 ## 安装（国内服务器）
 
 Native 模式不拉取容器镜像，只需下载安装脚本与 Native Release 包（安装器内置 `gh-proxy.com`、`ghfast.top`、`ghproxy.com` 代理池，全部失败时回退直连）。建议先下载脚本核对版本后安装：
 
 ```bash
-tag=v1.1.0
+tag=v1.3.0
 curl -fL --retry 3 -o "install-${tag}.sh" \
   "https://gh-proxy.com/https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/${tag}/scripts/install.linux.sh"
 
-# 核对脚本内置版本，应输出 ...:-v1.1.0}}
+# 核对脚本内置版本，应输出 ...:-v1.3.0}}
 grep '^BSP_RELEASE_TAG=' "install-${tag}.sh"
 
 # --network cn 临时切换国内 apt 源（失败自动还原），并提高 SteamCMD 重试次数
@@ -43,7 +43,7 @@ sudo env BSP_RELEASE_TAG="${tag}" bash "install-${tag}.sh" --mode native --netwo
 将 `.tar.gz` 与同名 `.sha256` 放在同一目录（或用 `BSP_NATIVE_RELEASE_SHA256` 指定摘要）：
 
 ```bash
-tag=v1.1.0
+tag=v1.3.0
 base="https://gh-proxy.com/https://github.com/PMAT77/bubble-shark-panel/releases/download/${tag}"
 curl -fL --retry 3 -o "bubblesharkpanel-native-${tag}-linux-x64.tar.gz"        "${base}/bubblesharkpanel-native-${tag}-linux-x64.tar.gz"
 curl -fL --retry 3 -o "bubblesharkpanel-native-${tag}-linux-x64.tar.gz.sha256" "${base}/bubblesharkpanel-native-${tag}-linux-x64.tar.gz.sha256"

@@ -13,16 +13,33 @@ export default defineNuxtConfig({
   runtimeConfig: { public: { siteUrl: '' } },
   app: {
     head: {
-      htmlAttrs: { lang: 'zh-CN' },
-      meta: [{ name: 'theme-color', content: '#f4f8fa' }],
-      link: [{ rel: 'icon', type: 'image/png', href: faviconURL }],
-      script: [
+      htmlAttrs: {
+        lang: 'zh-CN',
+        'data-type': 'software',
+        'data-radius': 'soft',
+        'data-buttons': 'solid',
+        'data-motion': 'on'
+      },
+      meta: [
+        { name: 'theme-color', content: '#13110f' },
+        { name: 'page-type', content: 'software' },
+        { name: 'site-kind', content: 'software' }
+      ],
+      link: [
+        { rel: 'icon', type: 'image/png', href: faviconURL },
+        { rel: 'preconnect', href: 'https://cdn.jsdelivr.net', crossorigin: '' },
         {
-          innerHTML: "try{var t=localStorage.getItem('bsp-nexus-theme');if(t==='dark'){document.documentElement.dataset.theme='dark';var m=document.querySelector('meta[name=\"theme-color\"]');if(m)m.setAttribute('content','#07131c')}}catch(e){}"
+          rel: 'stylesheet',
+          href: 'https://cdn.jsdelivr.net/npm/@chinese-fonts/dyh@3.0.0/dist/SmileySans-Oblique/result.css'
         }
       ]
     }
   },
-  nitro: { prerender: { routes: ['/', '/install', '/faq', '/changelog', '/robots.txt', '/sitemap.xml'], failOnError: true } },
+  nitro: {
+    prerender: {
+      routes: ['/', '/install', '/faq', '/changelog', '/robots.txt', '/sitemap.xml'],
+      failOnError: true
+    }
+  },
   typescript: { strict: true }
 })

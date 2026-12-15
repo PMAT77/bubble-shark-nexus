@@ -2,7 +2,7 @@
 
 面板与游戏分片运行在 Docker 容器中，由 Docker Compose 编排，适合游戏社区与习惯容器部署的服务器。
 
-**环境要求**：Debian 12 或 Ubuntu 22.04 / 24.04（仅支持 apt 系 Linux），`root` 或 `sudo`，至少 4 GiB 内存，根分区至少 4 GiB 空闲（离线镜像包约 242 MB，导入后本地镜像约 614 MB，另需为游戏本体与存档备份预留空间）。Windows 仅用于本机开发调试，不是部署目标。
+**环境要求**：Debian 12 或 Ubuntu 22.04 / 24.04（仅支持 apt 系 Linux），`root` 或 `sudo`，至少 4 GiB 内存，根分区至少 4 GiB 空闲（离线镜像包约 242 MB，导入后本地镜像约 614 MB，另需为游戏本体与存档备份预留空间）。Docker 模式仅支持 Linux 部署；Windows 10 / 11 个人电脑请使用 [Windows 桌面端](install-windows.md)。
 
 **自动 Swap 与内存保护**：首次安装时，若主机总内存低于 8192 MiB 且当前没有启用中的 Swap，安装器会自动创建 Swap 文件并写入 `/etc/fstab`（低于 3800 MiB 创建 4 GiB、3800–5119 MiB 创建 3 GiB、5120–8191 MiB 创建 2 GiB）；加 `--no-swap` 可关闭，显式 `BSP_SWAP_SIZE` 优先，已有 Swap 保持不变。旧部署可执行 `sudo bsp setup-swap` 补配 Swap，执行 `sudo bsp setup-memory-budget` 配置共享内存保护，详见[内存档位](MEMORY.md)。
 
@@ -11,7 +11,7 @@
 安装器会自动完成环境体检、安装 Docker 与 Compose 插件、获取统一镜像并启动面板：
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.1.0/scripts/install.linux.sh" \
+curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.3.0/scripts/install.linux.sh" \
   | sudo bash -s -- --mode docker
 ```
 
@@ -20,7 +20,7 @@ curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.1.0/s
 想先评估机器是否满足条件、不改动系统，可给安装命令加上 `--check`（仅打印体检报告，存在阻塞项时退出码为 1）：
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.1.0/scripts/install.linux.sh" \
+curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.3.0/scripts/install.linux.sh" \
   | sudo bash -s -- --check
 ```
 
@@ -29,12 +29,12 @@ curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.1.0/s
 国内服务器直拉 GHCR 时常出现清单元数据通畅但镜像层下载超时的情况。安装命令自带环境体检，推荐先将指定版本脚本下载到本地并加上 `--network cn` 执行：
 
 ```bash
-tag=v1.1.0
+tag=v1.3.0
 # gh-proxy 不可用时可换 https://ghfast.top/
 curl -fL --retry 3 -o "install-${tag}.sh" \
   "https://gh-proxy.com/https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/${tag}/scripts/install.linux.sh"
 
-# 核对脚本内置版本，应输出 ...:-v1.1.0}}
+# 核对脚本内置版本，应输出 ...:-v1.3.0}}
 grep '^BSP_RELEASE_TAG=' "install-${tag}.sh"
 
 # 国内档位：切换国内 apt 源、提高 SteamCMD 重试次数、优先走 Release 离线镜像包

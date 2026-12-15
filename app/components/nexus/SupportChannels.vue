@@ -48,10 +48,10 @@ const sponsorOpen = ref(false)
       <div class="sponsor-strip-copy">
         <Heart :size="17" aria-hidden="true" />
         <span>
-          <strong>Community 核心功能永久免费开源（MIT）</strong> — 如需服务器代搭建、存档迁移、私有化部署或定制开发，欢迎联系微信 <code>{{ panel.sponsor.wechatId }}</code>。
+          <strong>Community 核心功能永久免费开源（MIT）</strong>，如需服务器代搭建、存档迁移、私有化部署或定制开发，欢迎联系微信 <code>{{ panel.sponsor.wechatId }}</code>。
         </span>
       </div>
-      <button type="button" class="button button-secondary" style="min-height:38px;padding:8px 16px;font-size:13px" @click="sponsorOpen = true">
+      <button type="button" class="btn-secondary" @click="sponsorOpen = true">
         赞赏与人工服务
       </button>
     </div>

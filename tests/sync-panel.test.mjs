@@ -24,7 +24,14 @@ async function fixture(t, metadataOverrides = {}, sha = baseline.sourceRef) {
       calls.push(path)
       if (path.startsWith('releases/')) return {
         tag_name: baseline.version, published_at: baseline.releasedAt, draft: false, prerelease: false,
-        assets: [baseline.nativeAsset, baseline.dockerAsset, baseline.nasComposeAsset].map(url => ({ name: url.split('/').at(-1), browser_download_url: url })),
+        assets: [
+          baseline.nativeAsset,
+          baseline.dockerAsset,
+          baseline.nasComposeAsset,
+          baseline.windows.setupAsset,
+          baseline.windows.portableAsset,
+          baseline.windows.checksumsAsset
+        ].map(url => ({ name: url.split('/').at(-1), browser_download_url: url })),
         ...metadataOverrides
       }
       if (path.startsWith('git/ref/tags/')) return { object: { type: 'tag', sha: 'a'.repeat(40) } }
@@ -59,8 +66,8 @@ test('explicit tag resolves annotated tags, writes the baseline and repeats with
   const options = { root, tag: baseline.version, expectedSha: baseline.sourceRef }
   await syncPanel(options, dependencies)
   assert.equal(calls[0], `releases/tags/${baseline.version}`)
-  assert.equal(sourcePaths.length, 15)
-  assert.equal(faqSeeds.length, 15)
+  assert.equal(sourcePaths.length, 16)
+  assert.equal(faqSeeds.length, 16)
   const first = await Promise.all(generatedPaths.map(path => readFile(join(root, path))))
   assert.deepEqual(await readFile(join(root, 'public/logo/shark.png')), brandLogo)
   assert.deepEqual(await readFile(join(root, 'public/favicon.png')), brandLogo)
@@ -80,9 +87,18 @@ test('a newer formal Release advances version, source SHA and installer checksum
   const parts = baseline.version.slice(1).split('.').map(Number)
   parts[2]++
   const tag = `v${parts.join('.')}`
+  const plainTag = tag.slice(1)
+  const plainBaseline = baseline.version.slice(1)
   const sha = 'b'.repeat(40)
-  const assets = [baseline.nativeAsset, baseline.dockerAsset, baseline.nasComposeAsset].map(url => {
-    const browser_download_url = url.replaceAll(baseline.version, tag)
+  const assets = [
+    baseline.nativeAsset,
+    baseline.dockerAsset,
+    baseline.nasComposeAsset,
+    baseline.windows.setupAsset,
+    baseline.windows.portableAsset,
+    baseline.windows.checksumsAsset
+  ].map(url => {
+    const browser_download_url = url.replaceAll(baseline.version, tag).replaceAll(plainBaseline, plainTag)
     return { name: browser_download_url.split('/').at(-1), browser_download_url }
   })
   const { root, dependencies } = await fixture(t, { tag_name: tag, assets }, sha)
@@ -98,6 +114,21 @@ test('a newer formal Release advances version, source SHA and installer checksum
   assert.ok(release.nativeAsset.includes(tag))
   assert.ok(release.dockerAsset.includes(tag))
   assert.ok(release.nasComposeAsset.includes(tag))
+  assert.ok(release.windows.setupAsset.includes(plainTag))
+  assert.ok(release.windows.portableAsset.includes(plainTag))
+  assert.ok(release.windows.checksumsAsset.includes(tag))
+})
+
+test('missing Windows release assets abort sync before writing', async t => {
+  const missingWindowsAssets = [
+    baseline.nativeAsset,
+    baseline.dockerAsset,
+    baseline.nasComposeAsset
+  ].map(url => ({ name: url.split('/').at(-1), browser_download_url: url }))
+  const { root, dependencies } = await fixture(t, { assets: missingWindowsAssets })
+  const original = await readFile(join(root, 'data/release.json'))
+  await assert.rejects(syncPanel({ root }, dependencies), /Release asset missing/)
+  assert.deepEqual(await readFile(join(root, 'data/release.json')), original)
 })
 
 test('SHA mismatch and moved existing tags fail before writing sources', async t => {

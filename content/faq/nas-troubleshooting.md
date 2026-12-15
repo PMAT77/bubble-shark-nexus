@@ -5,8 +5,8 @@ category: "NAS 部署"
 keywords: ["nas","升级","eacces","nfs","smb","bridge","psi"]
 errorCodes: ["EACCES","/proc/pressure/memory"]
 relatedDocs: ["docs/install-nas.md"]
-order: 4
-sourceRef: "f1f03f494618f83ed2d1da7a0cba81b8f492d049"
+order: 5
+sourceRef: "a2feac87ac6868d73726661bacb44d90ce3c666e"
 ---
 
 ### 升级与数据持久化

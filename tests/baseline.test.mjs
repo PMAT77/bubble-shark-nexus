@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import { buildInstallCommand, buildNasDownloadCommand } from '../shared/utils/install-command.ts'
+import { buildInstallCommand, buildNasDownloadCommand, buildWindowsDownloadUrls, buildWindowsVerifyCommand } from '../shared/utils/install-command.ts'
 import { buildNasCompose, buildNasStartCommand, NAS_PLATFORMS } from '../shared/utils/nas-compose.ts'
 import { parseChangelog } from '../shared/utils/changelog.ts'
 import { createBaseline, sectionText, sourcePaths } from '../scripts/panel-baseline.mjs'
@@ -14,19 +14,31 @@ const metadata = {
   published_at: release.releasedAt,
   draft: false,
   prerelease: false,
-  assets: [release.nativeAsset, release.dockerAsset, release.nasComposeAsset].map(url => ({
+  assets: [
+    release.nativeAsset,
+    release.dockerAsset,
+    release.nasComposeAsset,
+    release.windows.setupAsset,
+    release.windows.portableAsset,
+    release.windows.checksumsAsset
+  ].map(url => ({
     name: url.split('/').at(-1),
     browser_download_url: url
   }))
 }
 
-test('baseline aligns with Panel v1.1.0 Stable and 15 upstream sources', () => {
-  assert.equal(release.version, 'v1.1.0')
+test('baseline aligns with Panel v1.3.0 Stable and 16 upstream sources', () => {
+  assert.equal(release.version, 'v1.3.0')
   assert.equal(release.channel, 'Stable')
-  assert.equal(release.sources.length, 15)
-  assert.equal(sourcePaths.length, 15)
+  assert.equal(release.sources.length, 16)
+  assert.equal(sourcePaths.length, 16)
+  assert.ok(release.requirements.windows.includes('Windows 10'))
   assert.ok(release.requirements.nas.includes('x86_64'))
+  assert.ok(release.windows.setupAsset.endsWith(`BubbleSharkPanel-Setup-${release.version.slice(1)}-x64.exe`))
+  assert.ok(release.windows.portableAsset.endsWith(`BubbleSharkPanel-Portable-${release.version.slice(1)}-x64.zip`))
+  assert.ok(release.windows.checksumsAsset.endsWith('SHA256SUMS-windows.txt'))
   assert.ok(release.previewImage.startsWith('https://'))
+  assert.ok(!release.previewImage.includes('desktop/build/logo.png'))
   assert.equal(release.sponsor.wechatId, 'PMAT77')
   assert.ok(release.sponsor.wechatSponsorQr.startsWith('https://'))
   assert.ok(release.sponsor.wechatContactQr.startsWith('https://'))
@@ -92,17 +104,57 @@ test('NAS compose generator handles all 6 platform presets, host/bridge modes an
   assert.throws(() => buildNasStartCommand('/bad path'))
 })
 
-test('parseChangelog extracts v1.1.0, v1.0.0 and v0.24.5 with accurate sections and stable flags', () => {
+test('Windows desktop download URLs and PowerShell verify command support cn and global profiles', () => {
+  const plainVersion = release.version.slice(1)
+  const cnUrls = buildWindowsDownloadUrls(release, 'cn')
+  const globalUrls = buildWindowsDownloadUrls(release, 'global')
+  const proxyPrefix = `${release.githubProxy.replace(/\/$/, '')}/https://`
+  assert.equal(cnUrls.setupFileName, `BubbleSharkPanel-Setup-${plainVersion}-x64.exe`)
+  assert.equal(cnUrls.portableFileName, `BubbleSharkPanel-Portable-${plainVersion}-x64.zip`)
+  assert.ok(cnUrls.setupUrl.startsWith(proxyPrefix))
+  assert.ok(cnUrls.portableUrl.startsWith(proxyPrefix))
+  assert.ok(cnUrls.checksumsUrl.startsWith(proxyPrefix))
+  assert.equal(globalUrls.setupUrl, release.windows.setupAsset)
+  assert.equal(globalUrls.portableUrl, release.windows.portableAsset)
+  assert.equal(globalUrls.checksumsUrl, release.windows.checksumsAsset)
+
+  const verifyCmd = buildWindowsVerifyCommand(release)
+  assert.ok(verifyCmd.includes(`Get-FileHash .\\BubbleSharkPanel-Setup-${plainVersion}-x64.exe -Algorithm SHA256`))
+  assert.ok(verifyCmd.includes('SHA256SUMS-windows.txt'))
+
+  assert.throws(() => buildWindowsDownloadUrls({
+    ...release,
+    windows: { ...release.windows, setupAsset: 'https://evil.example.com/setup.exe' }
+  }, 'cn'))
+  assert.throws(() => buildWindowsDownloadUrls({ ...release, githubProxy: 'https://example.com/$oops' }, 'cn'))
+  assert.throws(() => buildWindowsVerifyCommand({ version: 'v1.0.0; calc' }))
+})
+
+test('parseChangelog extracts v1.3.0, v1.2.0, v1.1.0, v1.0.0 and v0.24.5 with accurate sections', () => {
   const entries = parseChangelog(changelogMd)
+  const v130 = entries.find(item => item.version === 'v1.3.0')
+  const v120 = entries.find(item => item.version === 'v1.2.0')
   const v110 = entries.find(item => item.version === 'v1.1.0')
   const v100 = entries.find(item => item.version === 'v1.0.0')
   const v0245 = entries.find(item => item.version === 'v0.24.5')
+  assert.ok(v130 && v130.isStable && v130.sections.added.length >= 4)
+  assert.ok(v120 && v120.isStable && v120.sections.added.length >= 3)
   assert.ok(v110 && v110.isStable && v110.sections.added.length >= 3 && v110.sections.changed.length >= 2)
   assert.ok(v100 && v100.isStable && v100.intro.length >= 2 && v100.sections.fixed.length >= 2)
   assert.ok(v0245 && !v0245.isStable && v0245.sections.changed.length >= 3 && v0245.sections.fixed.length >= 3)
 })
 
-test('changed upstream defaults fail instead of silently displaying stale facts', () => {
+test('createBaseline skips README logo img, requires Windows assets and fails on drifted defaults', () => {
+  const htmlReadme = [
+    '<p><img src="desktop/build/logo.png" alt="Logo" width="84" /></p>',
+    '<p><img src="docs/assets/hero-desktop-workbench.png" alt="Preview" width="100%" /></p>',
+    files['README.md'].toString('utf8')
+  ].join('\n')
+  const parsed = createBaseline(metadata, release.sourceRef, { ...files, 'README.md': Buffer.from(htmlReadme) })
+  assert.ok(parsed.release.previewImage.endsWith('docs/assets/hero-desktop-workbench.png'))
+
+  const missingWin = { ...metadata, assets: metadata.assets.filter(item => !item.name.endsWith('.exe')) }
+  assert.throws(() => createBaseline(missingWin, release.sourceRef, files), /Release asset missing/)
   assert.throws(() => createBaseline({ ...metadata, prerelease: true }, release.sourceRef, files))
   const changed = { ...files, 'scripts/install.linux.sh': Buffer.from(files['scripts/install.linux.sh'].toString().replace(`PANEL_IMAGE_TAG:-${release.version}`, 'PANEL_IMAGE_TAG:-v0.0.0')) }
   assert.throws(() => createBaseline(metadata, release.sourceRef, changed), /differs from Release/)

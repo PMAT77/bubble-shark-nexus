@@ -5,15 +5,15 @@ category: "NAS 部署"
 keywords: ["nas","飞牛","群晖","绿联","极空间","unraid","embedded","puid","pgid","docker-compose"]
 errorCodes: []
 relatedDocs: ["docs/install-nas.md"]
-order: 3
-sourceRef: "f1f03f494618f83ed2d1da7a0cba81b8f492d049"
+order: 4
+sourceRef: "a2feac87ac6868d73726661bacb44d90ce3c666e"
 ---
 
 ### 前提与限制
 
 - **系统架构**：仅支持 x86_64（`amd64`）Linux NAS，不支持 ARM64 架构或 Windows Docker Desktop 生产部署。
 - **存储位置**：持久化目录（`/data`）必须挂载在 NAS 本地存储池（如 ext4 / btrfs / ZFS），禁止将数据库或 `/data` 直接挂载在 NFS / SMB（CIFS）网络共享上，以免 SQLite 锁库或损坏。
-- **内存规划**：面板 + 地上/洞穴双分片建议分配至少 4 GiB 内存，容量档位参考[内存档位](https://github.com/PMAT77/bubble-shark-panel/blob/f1f03f494618f83ed2d1da7a0cba81b8f492d049/docs/MEMORY.md)。当容器配置了 `--memory` / Compose `mem_limit` 时，面板会按容器 cgroup 内存上限监控与汇报可用内存；`embedded` 模式下默认仅做内存余量告警而不硬拦截启动，如需硬拦截可显式设置正整数 `BSP_HOST_MIN_AVAILABLE_MB`。
+- **内存规划**：面板 + 地上/洞穴双分片建议分配至少 4 GiB 内存，容量档位参考[内存档位](https://github.com/PMAT77/bubble-shark-panel/blob/a2feac87ac6868d73726661bacb44d90ce3c666e/docs/MEMORY.md)。当容器配置了 `--memory` / Compose `mem_limit` 时，面板会按容器 cgroup 内存上限监控与汇报可用内存；`embedded` 模式下默认仅做内存余量告警而不硬拦截启动，如需硬拦截可显式设置正整数 `BSP_HOST_MIN_AVAILABLE_MB`。
 - **更新方式**：单容器模式不在面板内提供自更新或面板内端口同步，版本升级通过 NAS Docker 管理界面或 `docker compose pull && docker compose up -d` 重建容器完成，`/data` 中的数据库、实例存档、备份与 SteamCMD 缓存均保留。
 - **优雅停服**：必须保留 `stop_grace_period: 30s`（或更长），容器停止时会先向运行中的 DST 分片发送 `c_shutdown(true)` 存盘后再退出，防止回档或坏档。
 

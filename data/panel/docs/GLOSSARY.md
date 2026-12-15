@@ -12,6 +12,8 @@
 | **集群（Cluster）** | DST 对「同一套服务器全部世界」的称呼，对应面板里的一个实例；集群配置存放在 `cluster.ini` |
 | **Docker 模式** | 面板与游戏均运行在 Docker 容器中，由 Docker Compose 编排 |
 | **Native systemd 模式** | 不安装 Docker：面板为系统级 systemd 服务，游戏世界为 `bsp` 用户的 systemd 用户服务 |
+| **单容器（NAS / embedded）模式** | 面板、SteamCMD 与游戏进程运行在同一个容器内，不挂载 Docker Socket，适合群晖、飞牛、绿联、极空间、Unraid 等 NAS |
+| **Windows 桌面端（desktop）模式** | 基于 Electron 的 Windows 10 / 11 单机客户端，托管本地面板与 64 位 DST 专用服务器，并支持在顶部标题栏切换远程 Linux / NAS 面板 |
 | **`bsp` CLI** | 安装在宿主机的命令行工具，只管理面板栈（`status` / `logs` / `restart` / `update` / `doctor` / `setup-swap` / `setup-memory-budget`），不管理游戏实例 |
 | **`panel.env`** | 面板环境变量配置文件，生产路径为 `/opt/bubblesharkpanel/panel.env`；完整模板见仓库根目录 `panel.env.example` |
 | **linger** | systemd 特性：`loginctl enable-linger bsp` 让 `bsp` 的用户服务在无人登录 SSH 时继续运行 |
@@ -22,7 +24,7 @@
 | 术语 | 含义 |
 | --- | --- |
 | **统一镜像** | 将面板、DST 运行库与 SteamCMD 合并的单个容器镜像 `ghcr.io/pmat77/bubblesharkpanel` |
-| **tag 与 digest** | tag（如 `v1.1.0`）为版本标签，digest 为镜像内容的不可变校验指纹；排查版本差异以 digest 为准 |
+| **tag 与 digest** | tag（如 `v1.3.0`）为版本标签，digest 为镜像内容的不可变校验指纹；排查版本差异以 digest 为准 |
 | **离线镜像包** | Release 附带的 `bubblesharkpanel-<tag>-docker-image.tar.gz`（含同名 `.sha256`），可用 `docker load -i` 导入，供 GHCR 不可达时使用 |
 | **安装器** | `scripts/install.linux.sh`，负责环境体检、安装依赖、配置 Swap、写入 `panel.env`、获取镜像或 Native 包并启动面板 |
 | **网络档位** | 安装器 `--network auto\|cn\|global` 参数；`cn` 会临时切换国内软件源、增加 SteamCMD 重试次数并在 Docker 模式优先走离线镜像包 |

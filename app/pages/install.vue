@@ -1,33 +1,56 @@
 <script setup lang="ts">
 const panel = usePanel()
+const installMode = useInstallMode()
 
 usePageSeo(
-  'BubbleSharkPanel 安装中心 - Docker / NAS 单容器 / Native 开服指南',
-  '选择服务器部署方式、NAS 平台预设与网络环境，生成与 Panel v1.1.0 同步的安装命令或 docker-compose.nas.yml，完成首次登录、开放端口与第一个 DST 多世界启动。'
+  'BubbleSharkPanel 安装中心 - Windows / NAS / Docker / Native 四端指南',
+  `选择部署形态（Windows 桌面端、NAS 单容器、Linux Docker 或 Native systemd）与网络环境，获取与 Panel ${panel.version} 同步的安装包与命令，完成首次登录、开放端口与第一个世界启动。`
 )
 
-const activeMode = ref<'docker' | 'nas' | 'native'>('docker')
-const credTab = ref<'linux' | 'nas'>('linux')
+const credTab = ref<'windows' | 'linux' | 'nas'>('windows')
 
-watch(activeMode, (mode) => {
-  credTab.value = mode === 'nas' ? 'nas' : 'linux'
-})
+watch(
+  installMode,
+  (mode) => {
+    if (mode === 'windows') credTab.value = 'windows'
+    else if (mode === 'nas') credTab.value = 'nas'
+    else credTab.value = 'linux'
+  },
+  { immediate: true }
+)
 
 const { data: guide } = await useAsyncData('install-start', () => queryCollection('install').path('/install/start').first())
 const passwordCommand = `sudo sed -n 's/^ADMIN_PASSWORD=//p' ${panel.installDir}/panel.env`
 const nasCredCommand = 'cat <挂载的数据目录>/panel/admin-credentials.txt'
 const doctorCommand = 'sudo bsp doctor'
+
+const requirementCards = [
+  { id: 'windows', title: 'Windows 桌面端', badge: 'x64 个人电脑', text: panel.requirements.windows },
+  { id: 'nas', title: 'NAS 单容器（embedded）', badge: 'x86_64 NAS', text: panel.requirements.nas },
+  { id: 'docker', title: 'Linux Docker', badge: 'Debian / Ubuntu', text: panel.requirements.docker },
+  { id: 'native', title: 'Linux Native systemd', badge: '裸机 systemd', text: panel.requirements.native }
+]
 </script>
 
 <template>
-  <div class="container">
+  <div class="wrap">
     <header class="page-heading">
       <p class="eyebrow">从这里开始 / INSTALLATION CENTER</p>
       <h1>下一站，你的服务器。</h1>
-      <p>选好部署模式（Linux Docker、NAS 单容器或 Native systemd）与网络环境，跟着四步完成第一次开服。</p>
+      <p>选好部署形态（Windows 桌面端、NAS 单容器、Linux Docker 或 Native systemd）与网络线路，跟着四步完成第一次开服。</p>
     </header>
 
-    <NexusInstallConfigurator v-model:mode="activeMode" />
+    <NexusInstallConfigurator :sync-query="true" />
+
+    <section class="requirements-grid" aria-label="四端系统要求">
+      <article v-for="item in requirementCards" :key="item.id" class="req-card">
+        <div class="req-card-head">
+          <h3>{{ item.title }}</h3>
+          <span class="faq-category">{{ item.badge }}</span>
+        </div>
+        <p>{{ item.text }}</p>
+      </article>
+    </section>
 
     <div class="install-guide">
       <aside class="guide-nav" aria-label="安装后续步骤">
@@ -44,10 +67,19 @@ const doctorCommand = 'sudo bsp doctor'
           <span class="step-label">01 / FIRST LOGIN</span>
           <h2>找到面板，完成首次登录。</h2>
           <p>
-            安装完成后通过浏览器访问 <code>http://&lt;服务器或NAS IP&gt;:9527</code>，默认管理员用户名为 <code>{{ panel.adminUsername }}</code>。首次登录后按提示修改为强密码。
+            Linux 与 NAS 部署完成后访问 <code>http://&lt;设备 IP&gt;:9527</code>，默认管理员用户名为 <code>{{ panel.adminUsername }}</code>；Windows 桌面端首次启动后自动进入初始化向导，默认仅监听本机回环地址。
           </p>
 
           <div class="credential-switch" role="tablist" aria-label="凭据获取方式切换">
+            <button
+              type="button"
+              role="tab"
+              :aria-selected="credTab === 'windows'"
+              :class="{ active: credTab === 'windows' }"
+              @click="credTab = 'windows'"
+            >
+              Windows 桌面端
+            </button>
             <button
               type="button"
               role="tab"
@@ -68,10 +100,22 @@ const doctorCommand = 'sudo bsp doctor'
             </button>
           </div>
 
-          <template v-if="credTab === 'linux'">
+          <template v-if="credTab === 'windows'">
+            <p>
+              Windows 桌面端免账号直接管理本机工作区；若在「桌面设置 → 局域网共享与访问控制」开启允许局域网设备访问管理页面，首次开启时会引导设置管理员强密码并固定端口（默认 <code>8888</code>）。
+            </p>
+            <p class="hint">
+              查看详细指引：
+              <NuxtLink to="/faq#windows-desktop" class="text-link text-link--inline">
+                Windows 桌面端安装与联机 FAQ →
+              </NuxtLink>
+            </p>
+          </template>
+
+          <template v-else-if="credTab === 'linux'">
             <p>如果安装摘要已经滚走，可在服务器终端从 <code>panel.env</code> 读取初始密码：</p>
             <NexusCommandBlock :command="passwordCommand" label="只在自己的服务器上读取凭据" />
-            <p class="hint">首次登录强制改密（8–64 位，含大小写字母、数字与特殊字符），改密完成后自动清理磁盘凭据文件。</p>
+            <p class="hint">首次登录强制改密（8 至 64 位，含大小写字母、数字与特殊字符），改密完成后自动清理磁盘凭据文件。</p>
           </template>
 
           <template v-else>
@@ -114,7 +158,7 @@ const doctorCommand = 'sudo bsp doctor'
           </p>
           <NexusCommandBlock :command="doctorCommand" label="Linux Docker / Native 栈诊断（不操作游戏存档）" />
           <p class="hint">
-            遇到 SteamCMD 建连超时、<code>HOST_MEMORY_PRESSURE</code> 或房间搜不到等问题，可继续前往 <NuxtLink to="/faq" class="text-link">FAQ 故障排查中心 →</NuxtLink>
+            遇到 SteamCMD 建连超时、<code>HOST_MEMORY_PRESSURE</code> 或房间搜不到等问题，可继续前往 <NuxtLink to="/faq" class="text-link text-link--inline">FAQ 故障排查中心 →</NuxtLink>
           </p>
         </section>
       </div>

@@ -11,7 +11,7 @@ const category = ref('全部')
 
 usePageSeo(
   'BubbleSharkPanel 常见问题与故障排查',
-  '按分类、错误码与关键词检索 BubbleSharkPanel Docker、NAS 单容器、Native 安装、首次登录、端口放行、内存 OOM、存档迁移与更新回滚的解决方法。'
+  `按分类、错误码与关键词检索 BubbleSharkPanel（${panel.version}）Windows 桌面端、NAS 单容器、Docker、Native 安装、首次登录、端口放行、内存 OOM、存档迁移与更新回滚的解决方法。`
 )
 
 const { data: items, error } = await useAsyncData('faq', () => queryCollection('faq').order('order', 'ASC').all())
@@ -19,7 +19,7 @@ const { data: items, error } = await useAsyncData('faq', () => queryCollection('
 onMounted(() => { activeHash.value = route.hash })
 watch(() => route.hash, (hash) => { activeHash.value = hash })
 
-const quickTags = ['NAS', 'Waiting', '密码', '洞穴', '内存', '迁移', 'Mod', '回滚']
+const quickTags = ['Windows', 'NAS', 'Waiting', '密码', '洞穴', '内存', '迁移', 'Mod', '回滚']
 
 const categories = computed(() => {
   const counts = new Map<string, number>()
@@ -58,24 +58,24 @@ function toggleQuickTag(tag: string) {
 async function copyAnchorLink(slug: string) {
   if (!import.meta.client) return
   const targetUrl = `${window.location.origin}${window.location.pathname}#${slug}`
-  try {
-    await navigator.clipboard.writeText(targetUrl)
-    copiedSlug.value = slug
-    setTimeout(() => {
-      if (copiedSlug.value === slug) copiedSlug.value = ''
-    }, 2000)
-  } catch {
+  const ok = await copyTextReliable(targetUrl)
+  if (!ok) {
     copiedSlug.value = ''
+    return
   }
+  copiedSlug.value = slug
+  setTimeout(() => {
+    if (copiedSlug.value === slug) copiedSlug.value = ''
+  }, 2000)
 }
 </script>
 
 <template>
-  <div class="container">
+  <div class="wrap">
     <header class="page-heading">
       <p class="eyebrow">问题有答案 / FIELD NOTES</p>
       <h1>让问题停在这里。</h1>
-      <p>搜索症状、错误码或部署方式（Docker / NAS / Native），每条答案均源自 {{ panel.version }} 官方文档并附带原文溯源。</p>
+      <p>搜索症状、错误码或部署方式（Windows / NAS / Docker / Native），每条答案均源自 {{ panel.version }} 官方文档并附带原文溯源。</p>
     </header>
 
     <div class="faq-layout">
@@ -103,7 +103,7 @@ async function copyAnchorLink(slug: string) {
         <label class="search-field">
           <Search :size="19" aria-hidden="true" />
           <span class="sr-only">搜索常见问题</span>
-          <input v-model="query" type="search" placeholder="试试 NAS、Waiting、密码、OOM、洞穴、Mod…" />
+          <input v-model="query" type="search" placeholder="试试 Windows、NAS、Waiting、密码、OOM、洞穴、Mod…" />
         </label>
 
         <div class="quick-chips" aria-label="高频关键词快捷筛选">
@@ -123,8 +123,7 @@ async function copyAnchorLink(slug: string) {
           <button
             v-if="filtered.length > 0"
             type="button"
-            class="text-link"
-            style="border:0;background:transparent;padding:0"
+            class="text-link text-link--inline"
             @click="expandAll = !expandAll"
           >
             {{ expandAll ? '全部收起' : '展开全部结果' }}
@@ -136,7 +135,7 @@ async function copyAnchorLink(slug: string) {
         <div v-else-if="!filtered.length" class="empty-state">
           <h2>暂时没有找到相关答案。</h2>
           <p>换一个关键词，或重置筛选查看全部 {{ items?.length ?? 0 }} 条问题。</p>
-          <button type="button" class="button button-secondary" @click="query = ''; category = '全部'">
+          <button type="button" class="btn-secondary" @click="query = ''; category = '全部'">
             查看全部问题
           </button>
         </div>

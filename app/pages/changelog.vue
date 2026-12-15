@@ -9,10 +9,20 @@ const panel = usePanel()
 
 usePageSeo(
   'BubbleSharkPanel 更新日志 - 1.x 稳定版与版本演进',
-  '查看 BubbleSharkPanel 从早期 Beta、v0.24 多世界交互地形图到 v1.0.0 稳定版与 v1.1.0 NAS 单容器模式的完整版本变更记录。'
+  `查看 BubbleSharkPanel 从早期 Beta、v0.24 多世界交互地形图、v1.1.0 NAS 单容器、v1.2.0 Windows 桌面端到 ${panel.version} 正式版的完整版本变更记录。`
 )
 
 const entries = computed<ChangelogEntry[]>(() => parseChangelog(changelogRaw))
+const latestEntry = computed(() => entries.value.find(entry => entry.version === panel.version) ?? entries.value[0])
+const latestHighlights = computed(() => {
+  if (!latestEntry.value) return []
+  return [
+    ...latestEntry.value.intro,
+    ...latestEntry.value.sections.added,
+    ...latestEntry.value.sections.changed
+  ].slice(0, 3)
+})
+
 const activeFilter = ref<SeriesFilter>('all')
 
 const counts = computed(() => ({
@@ -29,7 +39,7 @@ const filteredEntries = computed(() => {
   return entries.value
 })
 
-const releasedDate = computed(() => panel.releasedAt.slice(0, 10))
+const releasedDate = computed(() => latestEntry.value?.date || panel.releasedAt.slice(0, 10))
 
 interface InlineSegment {
   type: 'text' | 'code' | 'link' | 'bold'
@@ -87,7 +97,7 @@ const sectionMeta: Array<{ key: ChangelogSectionKey; label: string }> = [
 </script>
 
 <template>
-  <div class="container">
+  <div class="wrap">
     <header class="page-heading">
       <p class="eyebrow">版本演进 / CHANGELOG</p>
       <h1>从 Beta 走向 1.x 稳定版。</h1>
@@ -99,11 +109,24 @@ const sectionMeta: Array<{ key: ChangelogSectionKey; label: string }> = [
         <NexusReleaseBadge />
         <h2>当前版本 {{ panel.version }}</h2>
         <p>
-          发布于 <span class="tabular-nums">{{ releasedDate }}</span>。新增 NAS 单容器（<code>embedded</code>）直管模式、实例随面板错峰自启与 <code>0600</code> 凭证保护。
+          发布于 <span class="tabular-nums">{{ releasedDate }}</span>，对齐最新上游正式发布基线（{{ panel.sourceRef.slice(0, 7) }}）：
         </p>
+        <ul v-if="latestHighlights.length" class="milestone-highlights">
+          <li v-for="(line, idx) in latestHighlights" :key="idx">
+            <template v-for="(seg, sIdx) in tokenizeLine(line)" :key="sIdx">
+              <code v-if="seg.type === 'code'">{{ seg.text }}</code>
+              <strong v-else-if="seg.type === 'bold'">{{ seg.text }}</strong>
+              <a v-else-if="seg.type === 'link'" :href="seg.href" target="_blank" rel="noopener noreferrer" class="text-link text-link--inline">
+                <code v-if="seg.isCode">{{ seg.text }}</code>
+                <template v-else>{{ seg.text }}</template>
+              </a>
+              <template v-else>{{ seg.text }}</template>
+            </template>
+          </li>
+        </ul>
         <div style="display:flex;gap:14px;flex-wrap:wrap">
-          <NuxtLink class="text-link" to="/install">前往安装与升级 →</NuxtLink>
-          <a class="text-link" :href="panel.releaseUrl" target="_blank" rel="noopener noreferrer">
+          <NuxtLink class="text-link text-link--inline" to="/install">前往安装与升级 →</NuxtLink>
+          <a class="text-link text-link--inline" :href="panel.releaseUrl" target="_blank" rel="noopener noreferrer">
             GitHub Release 附件
             <ArrowUpRight :size="15" aria-hidden="true" />
           </a>
@@ -120,7 +143,7 @@ const sectionMeta: Array<{ key: ChangelogSectionKey; label: string }> = [
           1.x 系列承诺保持 HTTP 接口、<code>panel.env</code> 配置项与数据库结构向前兼容；正常升级自动备份数据库并保留既有实例、存档与自定义配置。
         </p>
         <a
-          class="text-link"
+          class="text-link text-link--inline"
           :href="`${panel.repositoryUrl}/blob/${panel.sourceRef}/CHANGELOG.md`"
           target="_blank"
           rel="noopener noreferrer"
@@ -172,7 +195,7 @@ const sectionMeta: Array<{ key: ChangelogSectionKey; label: string }> = [
         <summary class="release-card-header">
           <div class="release-version-group">
             <span class="release-version-tag tabular-nums">{{ entry.version }}</span>
-            <span v-if="entry.isStable" class="mod-tag ok">Stable</span>
+            <span v-if="entry.isStable" class="stable-pill">Stable</span>
             <span class="release-date tabular-nums">{{ entry.date }}</span>
           </div>
 
@@ -189,7 +212,7 @@ const sectionMeta: Array<{ key: ChangelogSectionKey; label: string }> = [
               <template v-for="(seg, sIdx) in tokenizeLine(line)" :key="sIdx">
                 <code v-if="seg.type === 'code'">{{ seg.text }}</code>
                 <strong v-else-if="seg.type === 'bold'">{{ seg.text }}</strong>
-                <a v-else-if="seg.type === 'link'" :href="seg.href" target="_blank" rel="noopener noreferrer" class="text-link">
+                <a v-else-if="seg.type === 'link'" :href="seg.href" target="_blank" rel="noopener noreferrer" class="text-link text-link--inline">
                   <code v-if="seg.isCode">{{ seg.text }}</code>
                   <template v-else>{{ seg.text }}</template>
                 </a>
@@ -206,7 +229,7 @@ const sectionMeta: Array<{ key: ChangelogSectionKey; label: string }> = [
                   <template v-for="(seg, sIdx) in tokenizeLine(item)" :key="sIdx">
                     <code v-if="seg.type === 'code'">{{ seg.text }}</code>
                     <strong v-else-if="seg.type === 'bold'">{{ seg.text }}</strong>
-                    <a v-else-if="seg.type === 'link'" :href="seg.href" target="_blank" rel="noopener noreferrer" class="text-link">
+                    <a v-else-if="seg.type === 'link'" :href="seg.href" target="_blank" rel="noopener noreferrer" class="text-link text-link--inline">
                       <code v-if="seg.isCode">{{ seg.text }}</code>
                       <template v-else>{{ seg.text }}</template>
                     </a>

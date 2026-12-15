@@ -5,8 +5,8 @@ category: "开服"
 keywords: ["10999","11000","9527","端口","安全组","NAT","房间","洞穴"]
 errorCodes: []
 relatedDocs: ["docs/install-docker.md"]
-order: 6
-sourceRef: "f1f03f494618f83ed2d1da7a0cba81b8f492d049"
+order: 7
+sourceRef: "a2feac87ac6868d73726661bacb44d90ce3c666e"
 ---
 
 | 用途 | 协议 | 默认端口 | 何时需要 |

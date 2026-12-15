@@ -3,32 +3,39 @@ import { Check, Copy, Terminal } from '@lucide/vue'
 
 const props = defineProps<{ command: string; label?: string }>()
 const status = ref('')
+let resetTimer: ReturnType<typeof setTimeout> | null = null
 
 watch(() => props.command, () => {
   status.value = ''
 })
 
+onBeforeUnmount(() => {
+  if (resetTimer) clearTimeout(resetTimer)
+})
+
 async function copy(command: string) {
-  try {
-    await navigator.clipboard.writeText(command)
-    status.value = '已复制'
-  } catch {
-    status.value = '复制失败，请选中上方代码手动复制'
+  const ok = await copyTextReliable(command)
+  status.value = ok ? '已复制' : '复制失败，请选中上方代码手动复制'
+  if (resetTimer) clearTimeout(resetTimer)
+  if (ok) {
+    resetTimer = setTimeout(() => {
+      status.value = ''
+    }, 1800)
   }
 }
 </script>
 
 <template>
-  <div class="command-block">
-    <div class="command-heading">
-      <span style="display:inline-flex;align-items:center;gap:8px;min-width:0">
+  <div class="code-box">
+    <div class="code-bar">
+      <span class="code-bar-title">
         <Terminal :size="13" aria-hidden="true" />
-        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ label || '在目标服务器终端执行' }}</span>
+        <span>{{ label || '在目标服务器终端执行' }}</span>
       </span>
-      <button type="button" :class="['copy-button', { copied: status === '已复制' }]" @click="copy(command)">
+      <button type="button" :class="['copy-btn', { 'is-copied': status === '已复制' }]" @click="copy(command)">
         <Check v-if="status === '已复制'" :size="13" aria-hidden="true" />
         <Copy v-else :size="13" aria-hidden="true" />
-        {{ status === '已复制' ? '已复制' : '复制' }}
+        {{ status === '已复制' ? '已复制' : '复制命令' }}
       </button>
     </div>
     <pre tabindex="0"><code>{{ command }}</code></pre>

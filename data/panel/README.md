@@ -2,9 +2,9 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/PMAT77/bubble-shark-panel/actions/workflows/ci.yml/badge.svg)](https://github.com/PMAT77/bubble-shark-panel/actions/workflows/ci.yml)
-![Stable](https://img.shields.io/badge/status-v1.1.0%20Stable-brightgreen)
+![Stable](https://img.shields.io/badge/status-v1.3.0%20Stable-brightgreen)
 
-在浏览器里管理《饥荒联机版》（DST）专用服务器，支持 Docker、单容器（NAS）与 Native（裸机）systemd 三种 Linux 部署方式。
+在浏览器或 Windows 桌面客户端里管理《饥荒联机版》（DST）专用服务器，支持 Docker、单容器（NAS）、Native（裸机）systemd 三种 Linux 部署方式与 Windows 10/11 桌面端。
 
 **开始使用：[官方社区](https://bubble-shark.online/) · [在线体验](#在线体验) · [快速安装](#快速安装) · [存档导入](#存档导入)**
 
@@ -16,7 +16,7 @@
 
 ## 核心能力
 
-- **开服与多实例**：一台 Linux 服务器运行多个独立 DST 实例，通过 SteamCMD 自动安装与更新游戏本体，支持同机已有实例复用安装文件。
+- **开服与多实例**：单台 Linux 服务器或 Windows 电脑运行多个独立 DST 实例，通过 SteamCMD 自动安装与更新游戏本体，支持同机已有实例复用安装文件。
 - **房间与多世界**：结构化编辑房间、世界规则与地图生成参数；支持单实例多地上 / 多洞穴世界管理、游戏内入口双向路线配对与取消配对，以及回档、重置前自动安全备份。
 - **Mod 管理**：搜索、订阅、启停、排序与配置创意工坊 Mod；内置下载器直连 Steam CDN 分块下载并共享本机缓存，支持本地 ZIP 导入与代理回退。
 - **玩家与控制台**：管理管理员、白名单与黑名单，查看跨世界在线玩家并执行踢出或封禁；提供实时 SSE 控制台日志、历史日志下载、命令下发与维护公告。
@@ -33,21 +33,21 @@
 
 **推荐使用：[官方安装指南](https://bubble-shark.online/install)**
 
-当前版本：`v1.1.0`
+当前版本：`v1.3.0`
 
 ### Docker 模式
 
 海外或网络正常的 Linux 服务器，安装器会自动安装 Docker 与 Compose 插件并启动面板：
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.1.0/scripts/install.linux.sh" \
+curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.3.0/scripts/install.linux.sh" \
   | sudo bash -s -- --mode docker
 ```
 
 国内服务器或网络受限环境，加上 `--network cn`（自动切国内源并默认使用 Release 离线镜像包）：
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.1.0/scripts/install.linux.sh" \
+curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.3.0/scripts/install.linux.sh" \
   | sudo bash -s -- --mode docker --network cn
 ```
 
@@ -57,7 +57,7 @@ curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.1.0/s
 加 `--check` 只输出系统、内存、磁盘、Docker、GHCR 与 Steam CDN 可达性及端口占用报告，不改动系统；存在阻塞项时退出码为 1：
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.1.0/scripts/install.linux.sh" \
+curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.3.0/scripts/install.linux.sh" \
   | sudo bash -s -- --check
 ```
 
@@ -68,7 +68,7 @@ curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.1.0/s
 不使用 Docker 时，用 `--mode native` 直接由 systemd 管理面板与游戏进程：
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.1.0/scripts/install.linux.sh" \
+curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.3.0/scripts/install.linux.sh" \
   | sudo bash -s -- --mode native
 ```
 
@@ -83,11 +83,16 @@ docker compose -f docker-compose.nas.yml up -d
 
 安装完成后打开浏览器访问面板（默认端口 `9527`），首次登录修改初始密码即可在「实例管理」创建 DST 实例。
 
+### Windows 桌面端
+
+Windows 10 / 11（64 位）个人电脑直接从 [GitHub Releases](https://github.com/PMAT77/bubble-shark-panel/releases/latest) 下载安装版（`BubbleSharkPanel-Setup-1.3.0-x64.exe`）或便携版（`BubbleSharkPanel-Portable-1.3.0-x64.zip`）运行，内置 64 位 DST 专用服务器、SteamCMD 与多工作区远程切换，详见 [Windows 桌面端安装](docs/install-windows.md)。
+
 详细文档：
 
 - [Docker 模式安装](docs/install-docker.md)（含[国内服务器安装说明](docs/install-docker.md#安装国内服务器)）
 - [NAS 单容器安装](docs/install-nas.md)
 - [裸机 systemd 模式安装](docs/install-native.md)
+- [Windows 桌面端安装](docs/install-windows.md)
 - [参数速查](docs/reference.md) · [内存档位](docs/MEMORY.md) · [术语表](docs/GLOSSARY.md)
 
 遇到运行或安装问题可执行 `sudo bsp doctor` 排查。
@@ -99,10 +104,11 @@ docker compose -f docker-compose.nas.yml up -d
 | Docker | 游戏社区、习惯容器编排的服务器 | 面板与游戏运行在独立 Docker 容器中 |
 | 单容器（NAS） | 群晖、飞牛、绿联、极空间、Unraid 等家庭 NAS | 单容器直接托管面板与游戏进程，无需挂载 Docker Socket |
 | Native systemd | 个人服务器、不希望安装 Docker | 面板为系统级 systemd 服务，游戏为 `bsp` 用户级 systemd 服务 |
+| Windows 桌面端 | 个人电脑开服、并同时管理远程面板 | 安装版或便携包独立运行，内置 64 位 DST 与系统代理适配 |
 
 ## 当前限制与安全
 
-- **操作系统**：仅支持 Debian 12、Ubuntu 22.04 / 24.04 等 apt 系 Linux，不支持 Windows 部署。
+- **操作系统**：Linux 服务端支持 Debian 12、Ubuntu 22.04 / 24.04 等 apt 系 Linux；Windows 10 / 11（64 位）提供桌面端安装包与便携包。
 - **支持游戏**：当前完整适配《饥荒联机版》（DST）。
 - **规划中能力**：多节点管理、组织 / 租户隔离、SSO 与插件在线分发尚未开发。
 - **权限边界**：Docker 模式需要挂载宿主机 Docker Socket 管理游戏容器，面板的有效登录等价于宿主机 root 权限，请仅在可信环境中部署；单容器（NAS）模式与 Native 模式不挂载宿主机 Docker Socket。
@@ -134,7 +140,7 @@ docker compose -f docker-compose.nas.yml up -d
 - 安全策略：[SECURITY.md](SECURITY.md)
 - 版本变更：[CHANGELOG.md](CHANGELOG.md)
 
-技术栈：前端 Vue 3、Vite、Naive UI；后端 Fastify、Drizzle ORM、SQLite；包管理 pnpm。
+技术栈：前端 Vue 3、Vite、Naive UI；后端 Fastify、Drizzle ORM、SQLite；桌面端 Electron；包管理 pnpm。
 
 ## 交流与反馈
 

@@ -8,6 +8,8 @@ on:
         required: false
   repository_dispatch:
     types: [panel-release]
+  schedule:
+    - cron: '17 3 * * *'
 
 permissions:
   contents: read

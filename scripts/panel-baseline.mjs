@@ -5,21 +5,31 @@ export const repository = 'PMAT77/bubble-shark-panel'
 export const sourcePaths = [
   'README.md', 'LICENSE', 'SECURITY.md', 'CHANGELOG.md', 'scripts/install.linux.sh',
   'docker-compose.nas.yml',
-  'docs/install-docker.md', 'docs/install-nas.md', 'docs/install-native.md', 'docs/reference.md',
+  'docs/install-docker.md', 'docs/install-nas.md', 'docs/install-native.md', 'docs/install-windows.md', 'docs/reference.md',
   'docs/migrate-from-other-panel.md', 'docs/MEMORY.md', 'docs/GLOSSARY.md',
   'src/assets/images/logo.png', 'public/favicon.png'
 ]
 export const faqSeeds = [
   {
     slug: 'docker-or-native',
-    title: 'Docker、NAS 单容器与 Native 怎么选？',
+    title: 'Windows 桌面端、NAS 单容器、Docker 与 Native 怎么选？',
     category: '开始之前',
-    keywords: ['docker', 'nas', 'embedded', 'native', 'systemd', '系统', '内存'],
+    keywords: ['windows', '桌面端', 'docker', 'nas', 'embedded', 'native', 'systemd', '系统', '内存'],
     parts: [
+      { path: 'docs/install-windows.md', section: null, label: 'Windows 桌面端' },
       { path: 'docs/install-docker.md', section: null, label: 'Docker' },
       { path: 'docs/install-nas.md', section: null, label: 'NAS 单容器（embedded）' },
       { path: 'docs/install-native.md', section: null, label: 'Native systemd' }
     ]
+  },
+  {
+    slug: 'windows-desktop',
+    title: 'Windows 桌面端安装版与便携版怎么选？数据目录与联机怎么配？',
+    category: 'Windows 桌面端',
+    keywords: ['windows', '桌面端', '安装版', '便携版', 'smartscreen', '防火墙', '局域网', '直连', '存档'],
+    errorCodes: ['DST_CLUSTER_TOKEN_INVALID'],
+    path: 'docs/install-windows.md',
+    sections: ['安装版与便携版', '首次启动与数据目录', '联机、防火墙与局域网共享', '已知限制']
   },
   { slug: 'china-install', title: '中国大陆服务器怎么安装？', category: '安装', keywords: ['国内', '中国大陆', 'ghcr', 'waiting', 'TLS', '代理'], path: 'docs/install-docker.md', section: '安装（国内服务器）' },
   { slug: 'nas-deploy', title: '飞牛、群晖、绿联、极空间、Unraid 怎么用 NAS 单容器部署？', category: 'NAS 部署', keywords: ['nas', '飞牛', '群晖', '绿联', '极空间', 'unraid', 'embedded', 'puid', 'pgid', 'docker-compose'], path: 'docs/install-nas.md', sections: ['前提与限制', '主流 NAS 配置要点'] },
@@ -84,6 +94,15 @@ export function rewriteDocLinks(markdown, path, sourceRef) {
   })
 }
 
+function extractPreviewImage(readme, sourceRef) {
+  const raw = readme.match(/<img[^>]+src="([^"]*docs\/assets\/hero-[^"]+\.(?:png|webp|jpg))"/)?.[1]
+    ?? readme.match(/<img[^>]+src="([^"]+hero-desktop-workbench\.(?:png|webp))"/)?.[1]
+    ?? readme.match(/!\[BubbleSharkPanel 面板预览\]\((https?:\/\/[^)]+)\)/)?.[1]
+  if (!raw) throw new Error('Panel source format changed: preview image URL')
+  if (/^https?:\/\//.test(raw)) return raw
+  return `https://raw.githubusercontent.com/${repository}/${sourceRef}/${raw.replace(/^\.\//, '')}`
+}
+
 export function createBaseline(metadata, sourceRef, files) {
   if (metadata.draft || metadata.prerelease || !/^v\d+\.\d+\.\d+$/.test(metadata.tag_name)) throw new Error('Expected a published, non-prerelease semver tag')
   if (!/^[a-f0-9]{40}$/.test(sourceRef)) throw new Error('Expected an immutable commit SHA')
@@ -92,7 +111,9 @@ export function createBaseline(metadata, sourceRef, files) {
   const installer = source('scripts/install.linux.sh')
   const readme = source('README.md')
   const nasDoc = source('docs/install-nas.md')
+  const windowsDoc = source('docs/install-windows.md')
   const version = metadata.tag_name
+  const plainVersion = version.slice(1)
   const installerVersion = matchRequired(installer, /^BSP_RELEASE_TAG=.*?PANEL_IMAGE_TAG:-([^}]+)/m, 'installer version')
   if (version !== installerVersion) throw new Error(`Installer default ${installerVersion} differs from Release ${version}`)
   const defaultValue = key => matchRequired(installer, new RegExp('^' + key + '="\\$\\{' + key + ':-([^$}"]+)\\}"', 'm'), key)
@@ -107,12 +128,15 @@ export function createBaseline(metadata, sourceRef, files) {
     return url
   }
   const environment = mode => matchRequired(source(`docs/install-${mode}.md`), /\*\*环境要求\*\*[：:]([^\n]+)/, `${mode} requirements`)
+  const windowsRequirement = matchRequired(windowsDoc, /\*\*系统要求\*\*[：:]([^\n]+)/, 'windows requirements')
   const nasLimits = sectionText(nasDoc, '前提与限制')
   const nasArch = matchRequired(nasLimits, /- \*\*系统架构\*\*[：:]([^\n]+)/, 'nas arch requirement')
   const nasStorage = matchRequired(nasLimits, /- \*\*存储位置\*\*[：:]([^\n]+)/, 'nas storage requirement')
   const nasMemory = matchRequired(nasLimits, /- \*\*内存规划\*\*[：:]([^\n]+)/, 'nas memory requirement').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
   const imageRepo = matchRequired(installer, /(ghcr\.io\/[a-z0-9/-]*bubblesharkpanel)/, 'Docker image')
-  const channel = readme.includes('Public Beta') ? 'Public Beta' : (/status-[^\s)]*Stable/i.test(readme) || /\bStable\b/i.test(readme) ? 'Stable' : 'Release')
+  const channel = readme.includes('Public Beta')
+    ? 'Public Beta'
+    : (/status-[^\s)]*Stable/i.test(readme) || /\bStable\b/i.test(readme) || /^v[1-9]\d*\./.test(version) ? 'Stable' : 'Release')
   const release = {
     version,
     channel,
@@ -128,9 +152,15 @@ export function createBaseline(metadata, sourceRef, files) {
     nasComposeAsset: asset('docker-compose.nas.yml'),
     nasComposeSha256: sha256(files['docker-compose.nas.yml']),
     nasComposeUrl: `https://raw.githubusercontent.com/${repository}/${sourceRef}/docker-compose.nas.yml`,
+    windows: {
+      setupAsset: asset(`BubbleSharkPanel-Setup-${plainVersion}-x64.exe`),
+      portableAsset: asset(`BubbleSharkPanel-Portable-${plainVersion}-x64.zip`),
+      checksumsAsset: asset('SHA256SUMS-windows.txt')
+    },
     githubProxy: defaultValue('GITHUB_PROXY_SITES').split(',')[0],
     installerFlags,
     requirements: {
+      windows: windowsRequirement,
       docker: environment('docker'),
       nas: `${nasArch}${nasStorage} ${nasMemory}`,
       native: environment('native')
@@ -138,7 +168,7 @@ export function createBaseline(metadata, sourceRef, files) {
     adminUsername: defaultValue('ADMIN_USERNAME'),
     installDir: defaultValue('PANEL_INSTALL_DIR'),
     demoUrl: matchRequired(readme, /\[在线预览\]\((https?:\/\/[^)]+)\)/, 'demo URL'),
-    previewImage: matchRequired(readme, /!\[BubbleSharkPanel 面板预览\]\((https?:\/\/[^)]+)\)/, 'preview image URL'),
+    previewImage: extractPreviewImage(readme, sourceRef),
     qqGroup: matchRequired(readme, /QQ 群[：:]\s*(\d+)/, 'QQ group'),
     sponsor: {
       wechatSponsorQr: matchRequired(readme, /<img[^>]+src="(https?:\/\/[^"]+)"[^>]+alt="微信赞助"/, 'WeChat sponsor QR'),

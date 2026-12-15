@@ -5,8 +5,8 @@ category: "排错"
 keywords: ["systemd","native","bus","Mod","重启"]
 errorCodes: ["Failed to connect to bus","cross-mode migration is not supported"]
 relatedDocs: ["docs/install-native.md"]
-order: 8
-sourceRef: "f1f03f494618f83ed2d1da7a0cba81b8f492d049"
+order: 9
+sourceRef: "a2feac87ac6868d73726661bacb44d90ce3c666e"
 ---
 
 | 现象或报错关键词 | 处理方式 |
@@ -18,8 +18,8 @@ sourceRef: "f1f03f494618f83ed2d1da7a0cba81b8f492d049"
 | 实例启动后立即退出 | 常见为集群令牌失效、Mod 未就绪或内存不足；面板实例详情会直接给出退出原因 |
 | `cross-mode migration is not supported` | Docker 与 Native 不支持自动互转；保留 `/var/lib/bubblesharkpanel` 后按目标模式重装再手工迁入数据 |
 | 玩家搜不到房间 | 核对安全组 6 个 UDP 端口、未勾选离线模式且已填集群令牌 |
-| Mod 市场列表加载失败 | 检查面板侧 Steam 代理配置，见[参数速查 · Steam 与 Mod 市场](https://github.com/PMAT77/bubble-shark-panel/blob/f1f03f494618f83ed2d1da7a0cba81b8f492d049/docs/reference.md#steam-与-mod-市场) |
-| 从其他面板或裸机迁入 | 打包集群目录后通过「备份与恢复 → 导入外部存档」导入，见[从其他面板或裸机迁入](https://github.com/PMAT77/bubble-shark-panel/blob/f1f03f494618f83ed2d1da7a0cba81b8f492d049/docs/migrate-from-other-panel.md) |
+| Mod 市场列表加载失败 | 检查面板侧 Steam 代理配置，见[参数速查 · Steam 与 Mod 市场](https://github.com/PMAT77/bubble-shark-panel/blob/a2feac87ac6868d73726661bacb44d90ce3c666e/docs/reference.md#steam-与-mod-市场) |
+| 从其他面板或裸机迁入 | 打包集群目录后通过「备份与恢复 → 导入外部存档」导入，见[从其他面板或裸机迁入](https://github.com/PMAT77/bubble-shark-panel/blob/a2feac87ac6868d73726661bacb44d90ce3c666e/docs/migrate-from-other-panel.md) |
 
 修复 `systemd user manager` 未就绪：
 
@@ -31,4 +31,4 @@ sudo systemctl restart bubblesharkpanel.service
 sudo loginctl show-user bsp -p Linger
 ```
 
-内存档位与 OOM 排查见[内存档位](https://github.com/PMAT77/bubble-shark-panel/blob/f1f03f494618f83ed2d1da7a0cba81b8f492d049/docs/MEMORY.md)，全部变量见[参数速查](https://github.com/PMAT77/bubble-shark-panel/blob/f1f03f494618f83ed2d1da7a0cba81b8f492d049/docs/reference.md)。
+内存档位与 OOM 排查见[内存档位](https://github.com/PMAT77/bubble-shark-panel/blob/a2feac87ac6868d73726661bacb44d90ce3c666e/docs/MEMORY.md)，全部变量见[参数速查](https://github.com/PMAT77/bubble-shark-panel/blob/a2feac87ac6868d73726661bacb44d90ce3c666e/docs/reference.md)。

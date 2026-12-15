@@ -63,3 +63,65 @@ export function buildNasDownloadCommand(release: NasDownloadRelease, network: 'c
     `docker compose -f docker-compose.nas.yml up -d`
   ].join('\n')
 }
+
+export interface WindowsDownloadRelease {
+  version: string
+  githubProxy: string
+  windows: {
+    setupAsset: string
+    portableAsset: string
+    checksumsAsset: string
+  }
+}
+
+export interface WindowsDownloadUrls {
+  setupUrl: string
+  portableUrl: string
+  checksumsUrl: string
+  setupFileName: string
+  portableFileName: string
+}
+
+function resolveGithubAssetUrl(rawAssetUrl: string, proxyHref: string, network: 'cn' | 'global'): string {
+  const asset = new URL(rawAssetUrl)
+  if (asset.protocol !== 'https:' || asset.hostname !== 'github.com') {
+    throw new Error('Invalid Windows release asset source')
+  }
+  const url = network === 'cn' ? `${proxyHref}/${asset.href}` : asset.href
+  if (/["'$`\s\\]/.test(url)) throw new Error('Unsafe download URL')
+  return url
+}
+
+/**
+ * 构建 Windows 桌面端下载直链或国内加速链接。
+ */
+export function buildWindowsDownloadUrls(
+  release: WindowsDownloadRelease,
+  network: 'cn' | 'global'
+): WindowsDownloadUrls {
+  if (!/^v\d+\.\d+\.\d+$/.test(release.version)) throw new Error('Unsupported release tag')
+  if (!['cn', 'global'].includes(network)) throw new Error('Unsupported network option')
+  const proxy = new URL(release.githubProxy)
+  if (proxy.protocol !== 'https:') throw new Error('Invalid GitHub proxy URL')
+  const proxyHref = proxy.href.replace(/\/$/, '')
+  const plainVersion = release.version.slice(1)
+  return {
+    setupUrl: resolveGithubAssetUrl(release.windows.setupAsset, proxyHref, network),
+    portableUrl: resolveGithubAssetUrl(release.windows.portableAsset, proxyHref, network),
+    checksumsUrl: resolveGithubAssetUrl(release.windows.checksumsAsset, proxyHref, network),
+    setupFileName: `BubbleSharkPanel-Setup-${plainVersion}-x64.exe`,
+    portableFileName: `BubbleSharkPanel-Portable-${plainVersion}-x64.zip`
+  }
+}
+
+/**
+ * 生成 Windows 安装版 PowerShell SHA-256 核验命令。
+ */
+export function buildWindowsVerifyCommand(release: { version: string }): string {
+  if (!/^v\d+\.\d+\.\d+$/.test(release.version)) throw new Error('Unsupported release tag')
+  const plainVersion = release.version.slice(1)
+  return [
+    `Get-FileHash .\\BubbleSharkPanel-Setup-${plainVersion}-x64.exe -Algorithm SHA256`,
+    '# 与 SHA256SUMS-windows.txt 中对应条目比对一致后安装'
+  ].join('\n')
+}

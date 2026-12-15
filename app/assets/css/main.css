@@ -448,6 +448,8 @@
 }
 
 .hero-head {
+  position: relative;
+  z-index: 20;
   text-align: center;
   max-width: 960px;
   margin-inline: auto;
@@ -462,7 +464,7 @@
   line-height: 1.12;
   letter-spacing: 0.03em;
   color: var(--ink-primary);
-  animation: hero-enter-in 0.65s var(--ease-enter) both;
+  animation: hero-enter-in 0.65s var(--ease-enter) backwards;
 }
 
 .hero-lead {
@@ -471,7 +473,7 @@
   font-size: clamp(15px, 1.1vw, 17px);
   line-height: 1.62;
   color: var(--ink-secondary);
-  animation: hero-enter-in 0.65s var(--ease-enter) 0.08s both;
+  animation: hero-enter-in 0.65s var(--ease-enter) 0.08s backwards;
 }
 
 @media (max-height: 940px) and (min-width: 1024px) {
@@ -496,15 +498,19 @@
 }
 
 .hero-cta-row {
+  position: relative;
+  z-index: 2;
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 14px;
   flex-wrap: wrap;
-  animation: hero-enter-in 0.65s var(--ease-enter) 0.15s both;
+  animation: hero-enter-in 0.65s var(--ease-enter) 0.15s backwards;
 }
 
 .hero-meta-line {
+  position: relative;
+  z-index: 1;
   margin-top: 10px;
   display: flex;
   justify-content: center;
@@ -513,7 +519,7 @@
   flex-wrap: wrap;
   font-size: 13px;
   color: var(--ink-muted);
-  animation: hero-enter-in 0.65s var(--ease-enter) 0.22s both;
+  animation: hero-enter-in 0.65s var(--ease-enter) 0.22s backwards;
 }
 
 .hero-meta-line a {
@@ -530,6 +536,7 @@
 
 .morph-track {
   position: relative;
+  z-index: 1;
   height: 3800px;
 }
 

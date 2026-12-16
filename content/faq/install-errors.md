@@ -6,7 +6,7 @@ keywords: ["compose","TLS","waiting","GHCR","Mod","doctor"]
 errorCodes: ["TLS handshake timeout","checksum mismatch","Image pull failed"]
 relatedDocs: ["docs/install-docker.md"]
 order: 8
-sourceRef: "a2feac87ac6868d73726661bacb44d90ce3c666e"
+sourceRef: "653a9dbbc081798491aa52279fb8a4effd1eaa26"
 ---
 
 | 现象或报错关键词 | 处理方式 |
@@ -17,7 +17,7 @@ sourceRef: "a2feac87ac6868d73726661bacb44d90ce3c666e"
 | `checksum mismatch` | 校验和不匹配；清理代理缓存，确认 `BSP_RELEASE_TAG` 与脚本版本一致 |
 | 面板容器不断重启 | 执行 `docker logs --tail 100 bubblesharkpanel-panel` 查看原因（常见为端口占用、`panel.env` 缺项或目录权限），修正后执行 `docker compose up -d panel` |
 | 玩家搜不到房间 | 核对安全组 6 个 UDP 端口是否放行、房间未勾选离线模式且已填集群令牌 |
-| Mod 市场列表加载失败 | 检查面板侧 Steam 代理配置，见[参数速查 · Steam 与 Mod 市场](https://github.com/PMAT77/bubble-shark-panel/blob/a2feac87ac6868d73726661bacb44d90ce3c666e/docs/reference.md#steam-与-mod-市场) |
-| 从其他面板或裸机迁入 | 打包集群目录后在面板「备份与恢复 → 导入外部存档」导入，见[从其他面板或裸机迁入](https://github.com/PMAT77/bubble-shark-panel/blob/a2feac87ac6868d73726661bacb44d90ce3c666e/docs/migrate-from-other-panel.md) |
+| Mod 市场列表加载失败 | 检查面板侧 Steam 代理配置，见[参数速查 · Steam 与 Mod 市场](https://github.com/PMAT77/bubble-shark-panel/blob/653a9dbbc081798491aa52279fb8a4effd1eaa26/docs/reference.md#steam-与-mod-市场) |
+| 从其他面板或裸机迁入 | 打包集群目录后在面板「备份与恢复 → 导入外部存档」导入，见[从其他面板或裸机迁入](https://github.com/PMAT77/bubble-shark-panel/blob/653a9dbbc081798491aa52279fb8a4effd1eaa26/docs/migrate-from-other-panel.md) |
 
-日常排查可执行 `sudo bsp doctor` 体检，或 `sudo bsp logs` 查看日志；完整变量说明见[参数速查](https://github.com/PMAT77/bubble-shark-panel/blob/a2feac87ac6868d73726661bacb44d90ce3c666e/docs/reference.md)。
+日常排查可执行 `sudo bsp doctor` 体检，或 `sudo bsp logs` 查看日志；完整变量说明见[参数速查](https://github.com/PMAT77/bubble-shark-panel/blob/653a9dbbc081798491aa52279fb8a4effd1eaa26/docs/reference.md)。

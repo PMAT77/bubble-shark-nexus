@@ -6,24 +6,24 @@ keywords: ["windows","桌面端","安装版","便携版","smartscreen","防火�
 errorCodes: ["DST_CLUSTER_TOKEN_INVALID"]
 relatedDocs: ["docs/install-windows.md"]
 order: 2
-sourceRef: "a2feac87ac6868d73726661bacb44d90ce3c666e"
+sourceRef: "653a9dbbc081798491aa52279fb8a4effd1eaa26"
 ---
 
 ### 安装版与便携版
 
-从 [GitHub Releases](https://github.com/PMAT77/bubble-shark-panel/releases/latest)（当前版本 `v1.3.0`）获取发布包：
+从 [GitHub Releases](https://github.com/PMAT77/bubble-shark-panel/releases/latest)（当前版本 `v1.3.2`）获取发布包：
 
 | 版本形态 | 文件名 | 适用场景 | 配置存储位置 | 自动更新 |
 | --- | --- | --- | --- | --- |
-| 安装版 | `BubbleSharkPanel-Setup-1.3.0-x64.exe` | 个人电脑常规安装（单用户免 UAC） | `%AppData%\BubbleSharkPanel\` | 支持面板内下载与安装更新 |
-| 便携版 | `BubbleSharkPanel-Portable-1.3.0-x64.zip` | 解压即用、随身 U 盘或免安装运行 | 程序同级 `portable-data\` | 检查更新后跳转到发布页手动下载 |
+| 安装版 | `BubbleSharkPanel-Setup-1.3.2-x64.exe` | 个人电脑常规安装（单用户免 UAC） | `%AppData%\BubbleSharkPanel\` | 支持面板内下载与安装更新 |
+| 便携版 | `BubbleSharkPanel-Portable-1.3.2-x64.zip` | 解压即用、随身 U 盘或免安装运行 | 程序同级 `portable-data\` | 检查更新后跳转到发布页手动下载 |
 
 ### 首次启动与数据目录
 
-1. 首次打开自动进入初始化向导，在最大空闲容量的非系统盘推荐纯英文无空格目录（例如 `D:\BubbleSharkData`）。
+1. 首次打开自动进入初始化向导，在最大空闲容量的非系统盘推荐纯英文无空格目录（例如 `D:\BubbleSharkData`）；尚未创建任何世界前，可在向导第一步直接更改「面板数据目录」并同步更新默认世界安装目录。
 2. 游戏服务端与存档路径仅允许英文字母、数字、点、下划线和短横线；中文用户名目录或带空格路径会被向导拦截。
 3. 桌面端默认读取 Windows 系统代理，用于下载 SteamCMD、游戏服务端与创意工坊 Mod（不影响游戏联机 UDP 流量），可在「桌面设置 → 网络与桌面运行选项」关闭。
-4. 「我的文档」或 OneDrive 重定向目录下的本地 `Klei\DoNotStarveTogether\Cluster_*` 存档可在向导或左栏「导入」中直接导入；新建世界的默认安装根路径可在「桌面设置 → 目录与存储 → 默认世界安装目录」独立更改，不影响已有数据。
+4. 「我的文档」或 OneDrive 重定向目录下的本地 `Klei\DoNotStarveTogether\Cluster_*` 存档可在向导或左栏「导入」中直接导入；「桌面设置 → 目录与存储」支持迁移「面板数据目录」（存在既有世界或备份文件时保留原目录文件待核对后手动清理），以及独立更改「默认世界安装目录」并实时同步后端实例根目录（不影响已有世界）。
 
 ### 联机、防火墙与局域网共享
 
@@ -32,7 +32,7 @@ sourceRef: "a2feac87ac6868d73726661bacb44d90ce3c666e"
 - **局域网共享面板**：在左栏底部「桌面设置 → 局域网共享与访问控制」开启「允许局域网设备访问管理页面」后，首次开启须设置管理员强密码并固定端口（默认 `8888`），重启本地服务生效；开启后页面按需展开「多账号 / 子账号管理」。该开关仅控制网页管理入口，不影响游戏房间联机。
 - **Windows 防火墙**：在「桌面设置 → 网络与桌面运行选项」点击「一键放行（UAC）」为服务端添加入站放行规则。
 - **同机加入与外网联机**：同机游玩可直接点击世界顶栏「复制直连代码」（`c_connect("127.0.0.1", 端口)`）在游戏控制台直连，或通过游戏内局域网列表加入。独立专用服务器公网模式依赖 UDP 端口入站可达（默认主世界 `10999`，洞穴 `11000`）；家庭宽带处于运营商 CGNAT 无公网 IP 时，外网玩家在大厅虽可搜到房间但无法直连，需改用异地虚拟局域网（Tailscale、ZeroTier、Radmin VPN、蒲公英等）、UDP 内网穿透，或具备公网 IP 时在路由器按「外部端口 = 内部端口」转发对应 UDP 端口。
-- **迁移到云服务器**：在世界「概览」或「备份与定时」页导出迁移包后，可按[从其他面板或裸机迁入](https://github.com/PMAT77/bubble-shark-panel/blob/a2feac87ac6868d73726661bacb44d90ce3c666e/docs/migrate-from-other-panel.md)上传到 Linux / NAS 面板。
+- **迁移到云服务器**：在世界「概览」或「备份与定时」页导出迁移包后，可按[从其他面板或裸机迁入](https://github.com/PMAT77/bubble-shark-panel/blob/653a9dbbc081798491aa52279fb8a4effd1eaa26/docs/migrate-from-other-panel.md)上传到 Linux / NAS 面板。
 
 ### 已知限制
 

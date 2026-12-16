@@ -69,7 +69,7 @@ PANEL_DB_FILENAME="${PANEL_DB_FILENAME:-bubblesharkpanel.sqlite}"
 PANEL_NATIVE_SERVICE="${BSP_NATIVE_SERVICE:-bubblesharkpanel.service}"
 
 SCRIPT_NAME="$(basename "$0")" # 当前脚本名称（用于日志展示）。
-BSP_RELEASE_TAG="${BSP_RELEASE_TAG:-${PANEL_IMAGE_TAG:-v1.3.0}}" # 默认安装的不可变 Release；同时锁定安装资源与镜像版本。
+BSP_RELEASE_TAG="${BSP_RELEASE_TAG:-${PANEL_IMAGE_TAG:-v1.3.2}}" # 默认安装的不可变 Release；同时锁定安装资源与镜像版本。
 INSTALLER_REPO_RAW="${INSTALLER_REPO_RAW:-}" # 兼容旧变量：指定单一安装资源源（为空时使用 INSTALLER_REPO_MIRRORS）。
 # GitHub 资源加速代理（前缀拼接型）：安装资源与 Native 包共用；BSP_GITHUB_PROXY 可强制指定单一节点。
 GITHUB_PROXY_SITES="${GITHUB_PROXY_SITES:-https://gh-proxy.com/,https://ghfast.top/,https://ghproxy.com/}"
@@ -77,7 +77,7 @@ BSP_GITHUB_PROXY="${BSP_GITHUB_PROXY:-}" # 强制指定 GitHub 加速代理（�
 INSTALLER_REPO_MIRRORS="${INSTALLER_REPO_MIRRORS:-}" # 安装资源镜像池；为空时由 init_installer_repo_pool 按代理清单生成。
 # 校验对象是镜像源提供的 git blob 原始字节（LF）；改动 compose 后必须同步更新此处。
 # 历史 pin eb30aeae... 与 v0.1.4 tag 内 compose blob（a34665e2...）不匹配，导致严格校验必然失败。
-INSTALLER_ASSET_SHA256_DOCKER_COMPOSE_YML="${INSTALLER_ASSET_SHA256_DOCKER_COMPOSE_YML:-71d169ff92be60a3b59b0b9406558b01c272e78939db0139feba649dd14ccb48}"
+INSTALLER_ASSET_SHA256_DOCKER_COMPOSE_YML="${INSTALLER_ASSET_SHA256_DOCKER_COMPOSE_YML:-d1894b8119d14938df05d564ca06e8c4d7f3a4e56718cd83346fafd764a0dfb8}"
 INSTALLER_ASSET_SHA256_DOCKER_COMPOSE_BIND_YML="${INSTALLER_ASSET_SHA256_DOCKER_COMPOSE_BIND_YML:-2ca65c80ee02cfb08e3aec26ae17dabb38296e825147a43896bc7daf1cb07d65}"
 # Debian 12 等发行版源不含 Compose v2 时，从 docker/compose GitHub Release 自动补装 CLI 插件。
 # 摘要与官方 .sha256 / checksums.txt 资产双源核对；升级插件版本时需同步替换版本号与两个摘要。
@@ -1489,6 +1489,12 @@ ensure_native_service_user() {
     "${NATIVE_USER_HOME}" \
     "${PANEL_DATA_DIR}" \
     "${PANEL_LOG_DIR}"
+  local extra_native_dir
+  for extra_native_dir in "${PANEL_INSTANCES_DIR}" "${PANEL_BACKUPS_DIR}"; do
+    if [[ -n "${extra_native_dir}" && "${extra_native_dir}" != "${PANEL_DATA_DIR}" && "${extra_native_dir}" != "${PANEL_DATA_DIR}/"* ]]; then
+      run_as_root chown "${NATIVE_SERVICE_USER}:${NATIVE_SERVICE_GROUP}" "${extra_native_dir}"
+    fi
+  done
 
   local native_uid
   native_uid="$(id -u "${NATIVE_SERVICE_USER}")"
@@ -1735,6 +1741,14 @@ prepare_native_panel_env() {
     append_panel_env_preset "${preset_name}"
   fi
 
+  local native_rw_paths="${PANEL_DATA_DIR} ${PANEL_LOG_DIR} ${NATIVE_USER_HOME} ${PANEL_INSTALL_DIR}/runtime"
+  local extra_rw_dir
+  for extra_rw_dir in "${PANEL_INSTANCES_DIR}" "${PANEL_BACKUPS_DIR}"; do
+    if [[ -n "${extra_rw_dir}" && "${extra_rw_dir}" != "${PANEL_DATA_DIR}" && "${extra_rw_dir}" != "${PANEL_DATA_DIR}/"* ]] && [[ " ${native_rw_paths} " != *" ${extra_rw_dir} "* ]]; then
+      native_rw_paths+=" ${extra_rw_dir}"
+    fi
+  done
+
   run_as_root bash -c "cat > \"${NATIVE_SYSTEMD_UNIT}\" <<EOF
 [Unit]
 Description=BubbleSharkPanel (Native)
@@ -1758,7 +1772,7 @@ TimeoutStopSec=30
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
-ReadWritePaths=${PANEL_DATA_DIR} ${PANEL_LOG_DIR} ${NATIVE_USER_HOME} ${PANEL_INSTALL_DIR}/runtime
+ReadWritePaths=${native_rw_paths}
 
 [Install]
 WantedBy=multi-user.target

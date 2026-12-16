@@ -6,7 +6,7 @@ keywords: ["迁移包","zip","本地导入","mod","modinfo.lua","离线"]
 errorCodes: []
 relatedDocs: ["docs/migrate-from-other-panel.md"]
 order: 12
-sourceRef: "a2feac87ac6868d73726661bacb44d90ce3c666e"
+sourceRef: "653a9dbbc081798491aa52279fb8a4effd1eaa26"
 ---
 
 ### 其他导出与离线迁移方式

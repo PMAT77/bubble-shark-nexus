@@ -6,19 +6,19 @@ Windows 桌面端将管理面板、SteamCMD 与 64 位 DST 专用服务器打包
 
 ## 安装版与便携版
 
-从 [GitHub Releases](https://github.com/PMAT77/bubble-shark-panel/releases/latest)（当前版本 `v1.3.0`）获取发布包：
+从 [GitHub Releases](https://github.com/PMAT77/bubble-shark-panel/releases/latest)（当前版本 `v1.3.2`）获取发布包：
 
 | 版本形态 | 文件名 | 适用场景 | 配置存储位置 | 自动更新 |
 | --- | --- | --- | --- | --- |
-| 安装版 | `BubbleSharkPanel-Setup-1.3.0-x64.exe` | 个人电脑常规安装（单用户免 UAC） | `%AppData%\BubbleSharkPanel\` | 支持面板内下载与安装更新 |
-| 便携版 | `BubbleSharkPanel-Portable-1.3.0-x64.zip` | 解压即用、随身 U 盘或免安装运行 | 程序同级 `portable-data\` | 检查更新后跳转到发布页手动下载 |
+| 安装版 | `BubbleSharkPanel-Setup-1.3.2-x64.exe` | 个人电脑常规安装（单用户免 UAC） | `%AppData%\BubbleSharkPanel\` | 支持面板内下载与安装更新 |
+| 便携版 | `BubbleSharkPanel-Portable-1.3.2-x64.zip` | 解压即用、随身 U 盘或免安装运行 | 程序同级 `portable-data\` | 检查更新后跳转到发布页手动下载 |
 
 ## 首次启动与数据目录
 
-1. 首次打开自动进入初始化向导，在最大空闲容量的非系统盘推荐纯英文无空格目录（例如 `D:\BubbleSharkData`）。
+1. 首次打开自动进入初始化向导，在最大空闲容量的非系统盘推荐纯英文无空格目录（例如 `D:\BubbleSharkData`）；尚未创建任何世界前，可在向导第一步直接更改「面板数据目录」并同步更新默认世界安装目录。
 2. 游戏服务端与存档路径仅允许英文字母、数字、点、下划线和短横线；中文用户名目录或带空格路径会被向导拦截。
 3. 桌面端默认读取 Windows 系统代理，用于下载 SteamCMD、游戏服务端与创意工坊 Mod（不影响游戏联机 UDP 流量），可在「桌面设置 → 网络与桌面运行选项」关闭。
-4. 「我的文档」或 OneDrive 重定向目录下的本地 `Klei\DoNotStarveTogether\Cluster_*` 存档可在向导或左栏「导入」中直接导入；新建世界的默认安装根路径可在「桌面设置 → 目录与存储 → 默认世界安装目录」独立更改，不影响已有数据。
+4. 「我的文档」或 OneDrive 重定向目录下的本地 `Klei\DoNotStarveTogether\Cluster_*` 存档可在向导或左栏「导入」中直接导入；「桌面设置 → 目录与存储」支持迁移「面板数据目录」（存在既有世界或备份文件时保留原目录文件待核对后手动清理），以及独立更改「默认世界安装目录」并实时同步后端实例根目录（不影响已有世界）。
 
 ## 联机、防火墙与局域网共享
 

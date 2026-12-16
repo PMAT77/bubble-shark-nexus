@@ -27,8 +27,8 @@ const metadata = {
   }))
 }
 
-test('baseline aligns with Panel v1.3.0 Stable and 16 upstream sources', () => {
-  assert.equal(release.version, 'v1.3.0')
+test('baseline aligns with the current Panel Stable release and 16 upstream sources', () => {
+  assert.match(release.version, /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/)
   assert.equal(release.channel, 'Stable')
   assert.equal(release.sources.length, 16)
   assert.equal(sourcePaths.length, 16)

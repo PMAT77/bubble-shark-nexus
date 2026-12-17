@@ -24,7 +24,7 @@
 | 术语 | 含义 |
 | --- | --- |
 | **统一镜像** | 将面板、DST 运行库与 SteamCMD 合并的单个容器镜像 `ghcr.io/pmat77/bubblesharkpanel` |
-| **tag 与 digest** | tag（如 `v1.3.3`）为版本标签，digest 为镜像内容的不可变校验指纹；排查版本差异以 digest 为准 |
+| **tag 与 digest** | tag（如 `v1.3.4`）为版本标签，digest 为镜像内容的不可变校验指纹；排查版本差异以 digest 为准 |
 | **离线镜像包** | Release 附带的 `bubblesharkpanel-<tag>-docker-image.tar.gz`（含同名 `.sha256`），可用 `docker load -i` 导入，供 GHCR 不可达时使用 |
 | **安装器** | `scripts/install.linux.sh`，负责环境体检、安装依赖、配置 Swap、写入 `panel.env`、获取镜像或 Native 包并启动面板 |
 | **网络档位** | 安装器 `--network auto\|cn\|global` 参数；`cn` 会临时切换国内软件源、增加 SteamCMD 重试次数并在 Docker 模式优先走离线镜像包 |

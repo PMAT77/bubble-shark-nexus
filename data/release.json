@@ -1,22 +1,22 @@
 {
-  "version": "v1.3.3",
+  "version": "v1.3.4",
   "channel": "Stable",
-  "releasedAt": "2026-12-17T04:42:09Z",
+  "releasedAt": "2026-12-17T05:30:31Z",
   "repositoryUrl": "https://github.com/PMAT77/bubble-shark-panel",
-  "releaseUrl": "https://github.com/PMAT77/bubble-shark-panel/releases/tag/v1.3.3",
-  "sourceRef": "99745f06d2119f46eb39855d5c00293a56052289",
-  "installer": "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/99745f06d2119f46eb39855d5c00293a56052289/scripts/install.linux.sh",
-  "installerSha256": "14819402f734d29b497d46c8f1a9dd2a72e62b4322131f3123038fc4091d1d9e",
-  "dockerImage": "ghcr.io/pmat77/bubblesharkpanel:v1.3.3",
-  "nativeAsset": "https://github.com/PMAT77/bubble-shark-panel/releases/download/v1.3.3/bubblesharkpanel-native-v1.3.3-linux-x64.tar.gz",
-  "dockerAsset": "https://github.com/PMAT77/bubble-shark-panel/releases/download/v1.3.3/bubblesharkpanel-v1.3.3-docker-image.tar.gz",
-  "nasComposeAsset": "https://github.com/PMAT77/bubble-shark-panel/releases/download/v1.3.3/docker-compose.nas.yml",
-  "nasComposeSha256": "14171df1fc8eb71ddec345f24e80b2a47706ad5391727553e92f6219279dd39b",
-  "nasComposeUrl": "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/99745f06d2119f46eb39855d5c00293a56052289/docker-compose.nas.yml",
+  "releaseUrl": "https://github.com/PMAT77/bubble-shark-panel/releases/tag/v1.3.4",
+  "sourceRef": "bfe54da79d1295effafa8616d78e1527fa25c5ff",
+  "installer": "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/bfe54da79d1295effafa8616d78e1527fa25c5ff/scripts/install.linux.sh",
+  "installerSha256": "d37af09d187b2a838bb0cf6bca70c60c394572b69a48160d5ca20b60dfc899d0",
+  "dockerImage": "ghcr.io/pmat77/bubblesharkpanel:v1.3.4",
+  "nativeAsset": "https://github.com/PMAT77/bubble-shark-panel/releases/download/v1.3.4/bubblesharkpanel-native-v1.3.4-linux-x64.tar.gz",
+  "dockerAsset": "https://github.com/PMAT77/bubble-shark-panel/releases/download/v1.3.4/bubblesharkpanel-v1.3.4-docker-image.tar.gz",
+  "nasComposeAsset": "https://github.com/PMAT77/bubble-shark-panel/releases/download/v1.3.4/docker-compose.nas.yml",
+  "nasComposeSha256": "3fe98e2aaa5f4941733b8e501a40de55818a6d4af4b66864da9e235f8c6cd4cd",
+  "nasComposeUrl": "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/bfe54da79d1295effafa8616d78e1527fa25c5ff/docker-compose.nas.yml",
   "windows": {
-    "setupAsset": "https://github.com/PMAT77/bubble-shark-panel/releases/download/v1.3.3/BubbleSharkPanel-Setup-1.3.3-x64.exe",
-    "portableAsset": "https://github.com/PMAT77/bubble-shark-panel/releases/download/v1.3.3/BubbleSharkPanel-Portable-1.3.3-x64.zip",
-    "checksumsAsset": "https://github.com/PMAT77/bubble-shark-panel/releases/download/v1.3.3/SHA256SUMS-windows.txt"
+    "setupAsset": "https://github.com/PMAT77/bubble-shark-panel/releases/download/v1.3.4/BubbleSharkPanel-Setup-1.3.4-x64.exe",
+    "portableAsset": "https://github.com/PMAT77/bubble-shark-panel/releases/download/v1.3.4/BubbleSharkPanel-Portable-1.3.4-x64.zip",
+    "checksumsAsset": "https://github.com/PMAT77/bubble-shark-panel/releases/download/v1.3.4/SHA256SUMS-windows.txt"
   },
   "githubProxy": "https://gh-proxy.com/",
   "installerFlags": [
@@ -36,7 +36,7 @@
   "adminUsername": "superadmin",
   "installDir": "/opt/bubblesharkpanel",
   "demoUrl": "http://111.170.172.120:50155",
-  "previewImage": "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/99745f06d2119f46eb39855d5c00293a56052289/docs/assets/hero-desktop-workbench.png",
+  "previewImage": "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/bfe54da79d1295effafa8616d78e1527fa25c5ff/docs/assets/hero-desktop-workbench.png",
   "qqGroup": "1055694763",
   "sponsor": {
     "wechatSponsorQr": "https://cdn.jsdelivr.net/gh/PMAT77/PMAT77CDN@main/imgs/common/collection_wechat.jpg",
@@ -97,83 +97,83 @@
   "sources": [
     {
       "path": "README.md",
-      "sha256": "d18057f1ad9e2ae30c2929e93f2efed178828e751e4ddcd20db7cefb339ed5ce",
-      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/99745f06d2119f46eb39855d5c00293a56052289/README.md"
+      "sha256": "2c97982f5d46b1c7d3ff8af914623338668ddcd3fe61b029715487936498cd77",
+      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/bfe54da79d1295effafa8616d78e1527fa25c5ff/README.md"
     },
     {
       "path": "LICENSE",
       "sha256": "c61cd3140574cd18230bdffd5098c6f208bc082db20e676579a5741d3837fa83",
-      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/99745f06d2119f46eb39855d5c00293a56052289/LICENSE"
+      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/bfe54da79d1295effafa8616d78e1527fa25c5ff/LICENSE"
     },
     {
       "path": "SECURITY.md",
-      "sha256": "c5a14ea59bf24f76f1871d294f7b0aee84f20ce37ce358726e00b5e45b3980b5",
-      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/99745f06d2119f46eb39855d5c00293a56052289/SECURITY.md"
+      "sha256": "0ea1e74c0bfff111eb217917b7980eddaf286ddc59432a5b7d90822fc8d1ac4a",
+      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/bfe54da79d1295effafa8616d78e1527fa25c5ff/SECURITY.md"
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "beea4aa4bbb657eb6f9aecbfac08cea50e64820367002b0ad186b7821e4a709c",
-      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/99745f06d2119f46eb39855d5c00293a56052289/CHANGELOG.md"
+      "sha256": "bde26b032bd91d7ab15fe465b8e118e74d8a4a38b48d8343c8ac1bf1174cd534",
+      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/bfe54da79d1295effafa8616d78e1527fa25c5ff/CHANGELOG.md"
     },
     {
       "path": "scripts/install.linux.sh",
-      "sha256": "14819402f734d29b497d46c8f1a9dd2a72e62b4322131f3123038fc4091d1d9e",
-      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/99745f06d2119f46eb39855d5c00293a56052289/scripts/install.linux.sh"
+      "sha256": "d37af09d187b2a838bb0cf6bca70c60c394572b69a48160d5ca20b60dfc899d0",
+      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/bfe54da79d1295effafa8616d78e1527fa25c5ff/scripts/install.linux.sh"
     },
     {
       "path": "docker-compose.nas.yml",
-      "sha256": "14171df1fc8eb71ddec345f24e80b2a47706ad5391727553e92f6219279dd39b",
-      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/99745f06d2119f46eb39855d5c00293a56052289/docker-compose.nas.yml"
+      "sha256": "3fe98e2aaa5f4941733b8e501a40de55818a6d4af4b66864da9e235f8c6cd4cd",
+      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/bfe54da79d1295effafa8616d78e1527fa25c5ff/docker-compose.nas.yml"
     },
     {
       "path": "docs/install-docker.md",
-      "sha256": "1a7ed748727fc3c378b9fb59d14571a4483863c0d62b530cfcbf29e2ec1a18a7",
-      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/99745f06d2119f46eb39855d5c00293a56052289/docs/install-docker.md"
+      "sha256": "f58dab7884c95d7e2fb50a8b2d5b0e03a9a44e2b587178efdbf594d792fefff8",
+      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/bfe54da79d1295effafa8616d78e1527fa25c5ff/docs/install-docker.md"
     },
     {
       "path": "docs/install-nas.md",
-      "sha256": "01e324d8701f3eec54c4507a4476da2209c94d1102d0029af32bc7a7a5b2eadf",
-      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/99745f06d2119f46eb39855d5c00293a56052289/docs/install-nas.md"
+      "sha256": "691f103fb52bd45a9939e40651fbc11ccac777ac4480f6c0a465cb383addc7f4",
+      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/bfe54da79d1295effafa8616d78e1527fa25c5ff/docs/install-nas.md"
     },
     {
       "path": "docs/install-native.md",
-      "sha256": "e13275b70c6b7decb1ef4f7e6ee123b7d14b891aca19f624c3343b54ab07b647",
-      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/99745f06d2119f46eb39855d5c00293a56052289/docs/install-native.md"
+      "sha256": "8c3903a3446b721e2e9217aff57c237e929de9405f487ac7beab2bc1b66c6513",
+      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/bfe54da79d1295effafa8616d78e1527fa25c5ff/docs/install-native.md"
     },
     {
       "path": "docs/install-windows.md",
-      "sha256": "4d000423a8f7ec460e8b794d7fc0f5553bff43598603d7a62233d24341e8d2ee",
-      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/99745f06d2119f46eb39855d5c00293a56052289/docs/install-windows.md"
+      "sha256": "168b31e72b0bcfbe38b45fa7b4e5b92bda08cc443ef87e87b74c629b3312e075",
+      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/bfe54da79d1295effafa8616d78e1527fa25c5ff/docs/install-windows.md"
     },
     {
       "path": "docs/reference.md",
-      "sha256": "a2a2fc43aa2a1f41589b51b132adb730bac9a16fca3307c9d9e9589efa30697c",
-      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/99745f06d2119f46eb39855d5c00293a56052289/docs/reference.md"
+      "sha256": "e8d1a554e866fff7df290c256d44e1998de541fabd39a80c6e9f72af9c312adb",
+      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/bfe54da79d1295effafa8616d78e1527fa25c5ff/docs/reference.md"
     },
     {
       "path": "docs/migrate-from-other-panel.md",
       "sha256": "a85b7e63dba436abbedf9154e7fadfd92951d3de44d8c3209b6794816a92fd42",
-      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/99745f06d2119f46eb39855d5c00293a56052289/docs/migrate-from-other-panel.md"
+      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/bfe54da79d1295effafa8616d78e1527fa25c5ff/docs/migrate-from-other-panel.md"
     },
     {
       "path": "docs/MEMORY.md",
       "sha256": "e7d897fc390f591fd8484c39b19c5cf5a375a6d9b1ba5c71a983e6fb740f0fe8",
-      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/99745f06d2119f46eb39855d5c00293a56052289/docs/MEMORY.md"
+      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/bfe54da79d1295effafa8616d78e1527fa25c5ff/docs/MEMORY.md"
     },
     {
       "path": "docs/GLOSSARY.md",
-      "sha256": "d981bb132bd38ce51fee108d116fe9e4a2b3654be24de4ec37bc9fbae6c05c53",
-      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/99745f06d2119f46eb39855d5c00293a56052289/docs/GLOSSARY.md"
+      "sha256": "65be7f690ca8115a02f7ac47c55c53cbb84e66b5a79f43be0ae81c3f684058ee",
+      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/bfe54da79d1295effafa8616d78e1527fa25c5ff/docs/GLOSSARY.md"
     },
     {
       "path": "src/assets/images/logo.png",
       "sha256": "6e2311c94d39b3309601e59be62f0be8bf9982de6d98cfbea2c47c209b431a58",
-      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/99745f06d2119f46eb39855d5c00293a56052289/src/assets/images/logo.png"
+      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/bfe54da79d1295effafa8616d78e1527fa25c5ff/src/assets/images/logo.png"
     },
     {
       "path": "public/favicon.png",
       "sha256": "6e2311c94d39b3309601e59be62f0be8bf9982de6d98cfbea2c47c209b431a58",
-      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/99745f06d2119f46eb39855d5c00293a56052289/public/favicon.png"
+      "url": "https://github.com/PMAT77/bubble-shark-panel/blob/bfe54da79d1295effafa8616d78e1527fa25c5ff/public/favicon.png"
     }
   ]
 }

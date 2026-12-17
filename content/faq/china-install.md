@@ -6,18 +6,18 @@ keywords: ["国内","中国大陆","ghcr","waiting","TLS","代理"]
 errorCodes: []
 relatedDocs: ["docs/install-docker.md"]
 order: 3
-sourceRef: "bfe54da79d1295effafa8616d78e1527fa25c5ff"
+sourceRef: "01b999d5654055dc2d6547f9c146fb0946b67277"
 ---
 
 国内服务器直拉 GHCR 时常出现清单元数据通畅但镜像层下载超时的情况。安装命令自带环境体检，推荐先将指定版本脚本下载到本地并加上 `--network cn` 执行：
 
 ```bash
-tag=v1.3.4
+tag=v1.3.5
 # gh-proxy 不可用时可换 https://ghfast.top/
 curl -fL --retry 3 -o "install-${tag}.sh" \
   "https://gh-proxy.com/https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/${tag}/scripts/install.linux.sh"
 
-# 核对脚本内置版本，应输出 ...:-v1.3.4}}
+# 核对脚本内置版本，应输出 ...:-v1.3.5}}
 grep '^BSP_RELEASE_TAG=' "install-${tag}.sh"
 
 # 国内档位：切换国内 apt 源、提高 SteamCMD 重试次数、优先走 Release 离线镜像包
@@ -63,7 +63,7 @@ docker images --format '{{.Repository}}:{{.Tag}}' | grep "^ghcr.io/pmat77/bubble
 <details>
 <summary>常用扩展变量与手动补装 Compose v2 插件</summary>
 
-常用变量（完整清单见[参数速查](https://github.com/PMAT77/bubble-shark-panel/blob/bfe54da79d1295effafa8616d78e1527fa25c5ff/docs/reference.md#安装器参数)与[镜像与更新](https://github.com/PMAT77/bubble-shark-panel/blob/bfe54da79d1295effafa8616d78e1527fa25c5ff/docs/reference.md#镜像与更新)）：
+常用变量（完整清单见[参数速查](https://github.com/PMAT77/bubble-shark-panel/blob/01b999d5654055dc2d6547f9c146fb0946b67277/docs/reference.md#安装器参数)与[镜像与更新](https://github.com/PMAT77/bubble-shark-panel/blob/01b999d5654055dc2d6547f9c146fb0946b67277/docs/reference.md#镜像与更新)）：
 
 - `BSP_GITHUB_PROXY=https://gh-proxy.com/`：固定单一加速节点，跳过内置代理池轮询；
 - `BSP_IMAGE_MIRRORS=mirror.example.com`：指定自建镜像仓库；

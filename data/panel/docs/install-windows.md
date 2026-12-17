@@ -6,12 +6,12 @@ Windows 桌面端将管理面板、SteamCMD 与 64 位 DST 专用服务器打包
 
 ## 安装版与便携版
 
-从 [GitHub Releases](https://github.com/PMAT77/bubble-shark-panel/releases/latest)（当前版本 `v1.3.4`）获取发布包：
+从 [GitHub Releases](https://github.com/PMAT77/bubble-shark-panel/releases/latest)（当前版本 `v1.3.5`）获取发布包：
 
 | 版本形态 | 文件名 | 适用场景 | 配置存储位置 | 自动更新 |
 | --- | --- | --- | --- | --- |
-| 安装版 | `BubbleSharkPanel-Setup-1.3.4-x64.exe` | 个人电脑常规安装（单用户免 UAC） | `%AppData%\BubbleSharkPanel\` | 支持面板内下载与安装更新 |
-| 便携版 | `BubbleSharkPanel-Portable-1.3.4-x64.zip` | 解压即用、随身 U 盘或免安装运行 | 程序同级 `portable-data\` | 检查更新后跳转到发布页手动下载 |
+| 安装版 | `BubbleSharkPanel-Setup-1.3.5-x64.exe` | 个人电脑常规安装（单用户免 UAC） | `%AppData%\BubbleSharkPanel\` | 支持面板内下载与安装更新 |
+| 便携版 | `BubbleSharkPanel-Portable-1.3.5-x64.zip` | 解压即用、随身 U 盘或免安装运行 | 程序同级 `portable-data\` | 检查更新后跳转到发布页手动下载 |
 
 ## 首次启动与数据目录
 

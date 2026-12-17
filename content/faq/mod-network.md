@@ -6,7 +6,7 @@ keywords: ["mod","steam","代理","网络","市场"]
 errorCodes: []
 relatedDocs: ["docs/reference.md"]
 order: 15
-sourceRef: "bfe54da79d1295effafa8616d78e1527fa25c5ff"
+sourceRef: "01b999d5654055dc2d6547f9c146fb0946b67277"
 ---
 
 Mod 文件由面板内置下载器直接从 Steam 官方 CDN 分块下载并共享本机缓存；游戏本体由 SteamCMD 安装与更新。
@@ -31,4 +31,4 @@ Steam 不可达时，Mod 市场会回退到最近 7 天内的离线缓存并标�
 
 ---
 
-完整键名与逐项注释见 [`panel.env.example`](https://github.com/PMAT77/bubble-shark-panel/blob/bfe54da79d1295effafa8616d78e1527fa25c5ff/panel.env.example)，本页与脚本默认值不一致时以 `sudo bash ./scripts/install.linux.sh --help` 输出为准。
+完整键名与逐项注释见 [`panel.env.example`](https://github.com/PMAT77/bubble-shark-panel/blob/01b999d5654055dc2d6547f9c146fb0946b67277/panel.env.example)，本页与脚本默认值不一致时以 `sudo bash ./scripts/install.linux.sh --help` 输出为准。

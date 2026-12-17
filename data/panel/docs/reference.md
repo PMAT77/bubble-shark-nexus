@@ -26,7 +26,7 @@
 | --- | --- | --- |
 | `BSP_INSTALL_MODE` | `auto` | 同 `--mode` |
 | `BSP_NETWORK_PROFILE` | `auto` | 同 `--network` |
-| `BSP_RELEASE_TAG` | `v1.3.2` | 指定安装或升级的目标版本 |
+| `BSP_RELEASE_TAG` | `v1.3.3` | 指定安装或升级的目标版本 |
 | `BSP_PANEL_ENV_PRESET` | `auto` | 内存预设档位：`auto` / `small` / `medium` / `large` / `none` |
 | `INSTALL_STEAMCMD_IMAGE` | `1` | 设 `0` 跳过预拉 SteamCMD 镜像 |
 | `USE_CN_DEBIAN_MIRROR` | `0` | 设 `1` 让 apt 优先使用国内镜像 |
@@ -73,7 +73,7 @@
 
 | 变量 | 默认 | 用途 |
 | --- | --- | --- |
-| `PANEL_IMAGE` | `ghcr.io/pmat77/bubblesharkpanel:v1.3.2` | 统一镜像完整引用（tag 或 digest），自建仓库时设置 |
+| `PANEL_IMAGE` | `ghcr.io/pmat77/bubblesharkpanel:v1.3.3` | 统一镜像完整引用（tag 或 digest），自建仓库时设置 |
 | `BSP_IMAGE_SOURCE` | `auto` | 安装阶段取镜像方式：`auto`（国内档或层不可达走离线包，否则直拉）/ `offline` / `native` |
 | `BSP_FORCE_IMAGE_PULL` | `0` | 设 `1` 时本地已有同名镜像也强制重新拉取 |
 | `DOCKER_PULL_STALL_SECONDS` | `90` | 直拉镜像连续无进度的超时放弃秒数 |
@@ -113,11 +113,13 @@
 | `BSP_COMPOSE_FILES` | `docker-compose.yml:docker-compose.bind.yml` | 面板栈 Compose 文件列表，冒号分隔 |
 | `BSP_BACKUPS_ROOT` | `<数据目录>/backups` | 备份根目录（存档包与数据库快照） |
 | `BSP_MOD_IMPORT_ROOT` | `<系统临时目录>/bsp-mod-import` | 本地 Mod ZIP 预览目录，有效期 1 小时 |
-| `BSP_MOD_IMPORT_MAX_ARCHIVE_BYTES` | 256 MiB | 本地 Mod ZIP 上传大小上限 |
-| `BSP_MOD_IMPORT_MAX_EXTRACTED_BYTES` | 1 GiB | Mod ZIP 解压总大小上限 |
+| `BSP_MOD_IMPORT_MAX_ARCHIVE_BYTES` | 1 GiB | 本地 Mod ZIP 上传大小上限，独立于普通文件上传限额 |
+| `BSP_MOD_IMPORT_MAX_EXTRACTED_BYTES` | 4 GiB | Mod ZIP 解压总大小上限 |
 | `BSP_MOD_IMPORT_MAX_FILES` | `50000` | Mod ZIP 最大条目数 |
 | `BSP_MOD_IMPORT_MAX_DEPTH` | `32` | Mod ZIP 最大目录层数 |
 | `BSP_INSTALL_SEED_ENABLED` | `1` | 同机新实例从已停止实例复制游戏本体文件，减少重复下载 |
+
+本地 Mod 导入的四个限额从面板进程环境变量读取，修改后需完全重启面板；Windows 桌面版须从带有这些变量的环境重新启动主程序。只接受正整数，无效值回落默认值，不提供“无限制”模式。提高 ZIP 上限时，请同步评估解压总大小上限和可用磁盘空间。
 
 ## NAS 单容器环境变量（`embedded` 模式）
 

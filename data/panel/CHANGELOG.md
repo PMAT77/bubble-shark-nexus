@@ -2,6 +2,24 @@
 
 本文件记录面向用户的版本变更，格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.3.3] - 2026-12-17
+
+### Added
+
+- Mod 管理新增批量订阅、取消订阅、启用和停用，逐项处理并显示进度，失败项保留选中以便重试。
+
+### Changed
+
+- 开启或关闭 Mod 后的提示不再附带重启入口说明，仅保留“重启实例后生效”。
+- 本地 Mod 导入弹窗改为紧凑布局，可直接点击或拖拽 ZIP 文件，并在已选文件卡内查看文件大小与上传进度。
+- 本地 Mod 导入默认单个 ZIP 上限由 256 MiB 提高到 1 GiB，解压总大小上限由 1 GiB 提高到 4 GiB；新额度仍可通过已有环境变量调整，普通文件上传限额不受影响，导入窗口展示后端实际生效的限制。
+
+### Fixed
+
+- 修复本地 Mod 导入窗口在读取限制前按 256 MiB 提前拦截、限制加载失败后无法重试，以及切换实例或重新打开时可能沿用旧上限的问题。
+- 修复本地 Mod 导入弹窗的进度百分比在窄窗口内换行的问题。
+- 本地导入的 Mod 会自动补全名称与缩略图；版本改为展示 `modinfo.lua` 中的本地版本或「未读取到版本」，不再笼统标为未识别版本。
+
 ## [1.3.2] - 2026-12-16
 
 ### Fixed
@@ -1500,7 +1518,7 @@ BubbleSharkPanel 首个稳定版本，覆盖 Linux Docker 与 Native systemd 双
 - DST 房间 / 世界 / Mod 管理
 - 面板与 DST 镜像 GHCR 发布（`v*` tag）
 
-[Unreleased]: https://github.com/PMAT77/bubble-shark-panel/compare/v0.24.1...HEAD
+[Unreleased]: https://github.com/PMAT77/bubble-shark-panel/compare/v1.3.2...HEAD
 [0.24.1]: https://github.com/PMAT77/bubble-shark-panel/compare/v0.24.0...v0.24.1
 [0.24.0]: https://github.com/PMAT77/bubble-shark-panel/compare/v0.23.2...v0.24.0
 [0.23.2]: https://github.com/PMAT77/bubble-shark-panel/compare/v0.23.1...v0.23.2

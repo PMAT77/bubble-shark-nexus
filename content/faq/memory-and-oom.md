@@ -6,7 +6,7 @@ keywords: ["内存","swap","oom","档位","mod","4g","8g"]
 errorCodes: ["HOST_MEMORY_PRESSURE","Out of memory"]
 relatedDocs: ["docs/MEMORY.md"]
 order: 10
-sourceRef: "653a9dbbc081798491aa52279fb8a4effd1eaa26"
+sourceRef: "99745f06d2119f46eb39855d5c00293a56052289"
 ---
 
 ### 档位对照（按主机总内存 MemTotal）

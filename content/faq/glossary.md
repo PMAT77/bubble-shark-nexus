@@ -6,7 +6,7 @@ keywords: ["术语","实例","分片","集群","统一镜像","digest","迁移�
 errorCodes: []
 relatedDocs: ["docs/GLOSSARY.md"]
 order: 16
-sourceRef: "01b999d5654055dc2d6547f9c146fb0946b67277"
+sourceRef: "e0497e6881cc986be82b9c4e3b177b7e7d300755"
 ---
 
 ### 运行与部署
@@ -31,7 +31,7 @@ sourceRef: "01b999d5654055dc2d6547f9c146fb0946b67277"
 | 术语 | 含义 |
 | --- | --- |
 | **统一镜像** | 将面板、DST 运行库与 SteamCMD 合并的单个容器镜像 `ghcr.io/pmat77/bubblesharkpanel` |
-| **tag 与 digest** | tag（如 `v1.3.5`）为版本标签，digest 为镜像内容的不可变校验指纹；排查版本差异以 digest 为准 |
+| **tag 与 digest** | tag（如 `v1.3.6`）为版本标签，digest 为镜像内容的不可变校验指纹；排查版本差异以 digest 为准 |
 | **离线镜像包** | Release 附带的 `bubblesharkpanel-<tag>-docker-image.tar.gz`（含同名 `.sha256`），可用 `docker load -i` 导入，供 GHCR 不可达时使用 |
 | **安装器** | `scripts/install.linux.sh`，负责环境体检、安装依赖、配置 Swap、写入 `panel.env`、获取镜像或 Native 包并启动面板 |
 | **网络档位** | 安装器 `--network auto\|cn\|global` 参数；`cn` 会临时切换国内软件源、增加 SteamCMD 重试次数并在 Docker 模式优先走离线镜像包 |
@@ -52,4 +52,4 @@ sourceRef: "01b999d5654055dc2d6547f9c146fb0946b67277"
 | **迁移包** | 实例详情页「导出迁移包」产出的文件，附带迁移报告，用于迁移到另一台机器；不进入备份列表，24 小时后自动清理 |
 | **面板数据库快照** | 面板自身 SQLite 数据库的一致性备份（账号、实例记录与面板设置），不含游戏存档；恢复后会替换面板数据并触发面板重启 |
 | **计划任务** | 面板定时器，支持定时备份、定时重启、定时更新与面板数据库快照 |
-| **`HOST_MEMORY_PRESSURE`** | 宿主机可用内存不足时安装或启动接口返回的错误码，可在 `panel.env` 调整内存守卫参数，见 [MEMORY.md](https://github.com/PMAT77/bubble-shark-panel/blob/01b999d5654055dc2d6547f9c146fb0946b67277/docs/MEMORY.md) |
+| **`HOST_MEMORY_PRESSURE`** | 宿主机可用内存不足时安装或启动接口返回的错误码，可在 `panel.env` 调整内存守卫参数，见 [MEMORY.md](https://github.com/PMAT77/bubble-shark-panel/blob/e0497e6881cc986be82b9c4e3b177b7e7d300755/docs/MEMORY.md) |

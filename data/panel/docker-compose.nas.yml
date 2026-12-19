@@ -2,7 +2,7 @@ services:
   bubbleshark:
     # 默认锁定官方版本 tag；国内直连 GHCR 较慢时可替换为国内镜像源或使用 :latest
     # 例如：registry.cn-hangzhou.aliyuncs.com/<namespace>/bubblesharkpanel:latest
-    image: ghcr.io/pmat77/bubblesharkpanel:v1.3.5
+    image: ghcr.io/pmat77/bubblesharkpanel:v1.3.6
     container_name: bubblesharkpanel
     restart: unless-stopped
     network_mode: host              # 飞牛/群晖/绿联/Unraid 首选；极空间等请注释本行并启用下方 ports

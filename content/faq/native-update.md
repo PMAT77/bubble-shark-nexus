@@ -6,7 +6,7 @@ keywords: ["native","systemd","升级","回滚","卸载","journalctl"]
 errorCodes: []
 relatedDocs: ["docs/install-native.md"]
 order: 14
-sourceRef: "01b999d5654055dc2d6547f9c146fb0946b67277"
+sourceRef: "e0497e6881cc986be82b9c4e3b177b7e7d300755"
 ---
 
 在面板「系统设置 → 面板与游戏版本」点击「下载更新」→「立即安装」即可升级：面板下载 Native 包后，由安装器布置的 root 后台更新组件校验官方 `.sha256`、切换版本并重启面板（中断约 1–3 分钟，不影响运行中的游戏实例）。

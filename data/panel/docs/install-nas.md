@@ -18,7 +18,7 @@
 services:
   bubbleshark:
     # 默认锁定版本 tag；国内直连 GHCR 较慢时可替换为国内镜像仓库或 :latest
-    image: ghcr.io/pmat77/bubblesharkpanel:v1.3.6
+    image: ghcr.io/pmat77/bubblesharkpanel:v1.3.7
     container_name: bubblesharkpanel
     restart: unless-stopped
     network_mode: host              # 飞牛/群晖/绿联/Unraid 首选；极空间等仅支持 bridge 的平台请注释本行并启用 ports

@@ -12,7 +12,7 @@
 
 <p>
   <a href="https://github.com/PMAT77/bubble-shark-panel/stargazers"><img src="https://img.shields.io/github/stars/PMAT77/bubble-shark-panel?style=flat-square&color=E8923A" alt="GitHub Stars" height="20" /></a>
-  <a href="https://github.com/PMAT77/bubble-shark-panel/releases/latest"><img src="https://img.shields.io/badge/release-v1.3.8-brightgreen?style=flat-square" alt="Release v1.3.8" height="20" /></a>
+  <a href="https://github.com/PMAT77/bubble-shark-panel/releases/latest"><img src="https://img.shields.io/badge/release-v1.3.9-brightgreen?style=flat-square" alt="Release v1.3.9" height="20" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="License: MIT" height="20" /></a>
   <a href="https://github.com/PMAT77/bubble-shark-panel/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/PMAT77/bubble-shark-panel/ci.yml?branch=main&style=flat-square&label=CI" alt="CI" height="20" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20NAS-2b251f?style=flat-square" alt="Platform" height="20" />
@@ -71,11 +71,11 @@
   </tr>
   <tr>
     <td colspan="2" align="center" valign="top">
-      <img src="docs/assets/feature-dst-emoji.gif" alt="48 枚饥荒官方矢量 Emoji 点选插入演示" width="100%" />
+      <img src="docs/assets/feature-ai-diagnose.gif" alt="AI 日志诊断对话、只读工具取证与模组排查演示" width="100%" />
       <br />
-      <strong>饥荒官方 Emoji 点选面板（48 枚彩色矢量图标）</strong>
+      <strong>AI 日志诊断（离线规则引擎 + 多协议自定义模型）</strong>
       <br />
-      <sub>支持搜索、分类、最近使用与在房间名、公告及控制台光标处连续插入</sub>
+      <sub>自动查证实例运行态、日志与 Mod 安装状态，区分日常对话与实例诊断，仅只读取证并支持一键跳转排查</sub>
     </td>
   </tr>
   <tr>
@@ -87,9 +87,9 @@
       <sub>可用内存与缓存区余量预警、实例运行态总览与容器自启</sub>
     </td>
     <td width="50%" align="center" valign="top">
-      <img src="docs/assets/feature-mods-rbac.webp" alt="工坊 Mod 管理黑名单与 53 项细粒度权限矩阵" width="100%" />
+      <img src="docs/assets/feature-mods-rbac.webp" alt="工坊 Mod 管理黑名单与 54 项细粒度权限矩阵" width="100%" />
       <br />
-      <strong>Mod 黑名单与 53 项细粒度权限</strong>
+      <strong>Mod 黑名单与 54 项细粒度权限</strong>
       <br />
       <sub>工坊分块直连下载、全局禁用黑名单、角色权限点与操作审计</sub>
     </td>
@@ -99,12 +99,13 @@
 ## 核心能力
 
 - **开服与多实例**：单台 Linux 服务器、NAS 或 Windows 电脑运行多个独立 DST 实例，通过 SteamCMD 自动安装与更新游戏本体，支持同机已有实例复用安装文件。
+- **AI 日志诊断**：内置零配置本地离线规则引擎与原生三协议自定义模型（OpenAI 兼容 / Claude / Gemini），通过只读 Tool Calling 自动查证实例运行态、崩溃日志与 Mod 状态并给出跳转排查入口，支持可选联网查证与发送前凭据脱敏，不代执行写操作。
 - **房间与多世界**：结构化编辑房间语言（默认中文 `zh`）、游戏规则与地图生成参数；支持单实例多地上 / 多洞穴世界管理、游戏内入口双向路线配对与取消配对，以及回档、重置前自动安全备份。
 - **地形图与地标**：从运行中世界导出地形网格并自绘手绘质感底图，标注 19 类游戏核心地标与世界入口编号，支持虫洞互通连线高亮。
 - **Mod 管理与全局黑名单**：搜索、订阅、启停、拖动排序与配置创意工坊 Mod；内置下载器直连 Steam CDN 分块下载并共享本机缓存，支持本地 ZIP 多 Mod 导入与全局禁用黑名单跨实例拦截。
 - **玩家与控制台**：管理管理员、白名单与黑名单，查看跨世界在线玩家并执行即时踢出或封禁；提供实时 SSE 控制台日志、历史落盘日志下载、命令下发、饥荒官方 Emoji 插入与维护公告。
 - **备份与数据库快照**：支持手动、定时与操作前自动热备份；面板自身 SQLite 数据库支持独立快照（`VACUUM INTO`）、导出与一键恢复。
-- **多人协管与审计**：支持 53 项细粒度角色权限与实例级授权隔离，记录全部写操作与被拒尝试的操作审计日志。
+- **多人协管与审计**：支持 54 项细粒度角色权限与实例级授权隔离，记录全部写操作与被拒尝试的操作审计日志。
 - **监控、内存守卫与自检**：监控 CPU、可用缓冲（可用内存 + Swap 余量）、磁盘与网卡实时吞吐；在资源不足时提前拦截或提示，并提供 9 项运行环境与上游链路自检。
 - **国内网络适配**：安装器支持国内软件源、GHCR 测速自动回退 Release 离线镜像包并校验 SHA-256，Steam 与 Mod 市场支持代理配置与离线缓存。
 
@@ -124,14 +125,14 @@
 
 ## 快速安装
 
-**网页安装命令生成器：[官方安装指南](https://bubble-shark.online/install)**（当前版本：`v1.3.8`）
+**网页安装命令生成器：[官方安装指南](https://bubble-shark.online/install)**（当前版本：`v1.3.9`）
 
 ### Windows 桌面端
 
 Windows 10 / 11（64 位 `x64`）个人电脑直接从 [GitHub Releases](https://github.com/PMAT77/bubble-shark-panel/releases/latest) 下载：
 
-- 安装版：`BubbleSharkPanel-Setup-1.3.8-x64.exe`（支持面板内自动更新）
-- 便携版：`BubbleSharkPanel-Portable-1.3.8-x64.zip`（解压即用）
+- 安装版：`BubbleSharkPanel-Setup-1.3.9-x64.exe`（支持面板内自动更新）
+- 便携版：`BubbleSharkPanel-Portable-1.3.9-x64.zip`（解压即用）
 
 内置 64 位 DST 专用服务器、SteamCMD、Windows 防火墙一键放行与系统代理适配，详见 [Windows 桌面端安装](docs/install-windows.md)。
 
@@ -151,14 +152,14 @@ docker compose -f docker-compose.nas.yml up -d
 海外或网络正常的 Linux 服务器（Debian 12 / Ubuntu 22.04 / 24.04），安装器会自动安装 Docker 与 Compose 插件并启动面板：
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.3.8/scripts/install.linux.sh" \
+curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.3.9/scripts/install.linux.sh" \
   | sudo bash -s -- --mode docker
 ```
 
 国内服务器或网络受限环境，加上 `--network cn`（自动切国内源并默认使用 Release 离线镜像包）：
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.3.8/scripts/install.linux.sh" \
+curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.3.9/scripts/install.linux.sh" \
   | sudo bash -s -- --mode docker --network cn
 ```
 
@@ -168,7 +169,7 @@ curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.3.8/s
 加 `--check` 只输出系统、内存、磁盘、Docker、GHCR 与 Steam CDN 可达性及端口占用报告，不改动系统；存在阻塞项时退出码为 1：
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.3.8/scripts/install.linux.sh" \
+curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.3.9/scripts/install.linux.sh" \
   | sudo bash -s -- --check
 ```
 
@@ -179,7 +180,7 @@ curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.3.8/s
 不使用 Docker 时，用 `--mode native` 直接由 systemd 管理面板与游戏进程：
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.3.8/scripts/install.linux.sh" \
+curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.3.9/scripts/install.linux.sh" \
   | sudo bash -s -- --mode native
 ```
 

@@ -11,7 +11,7 @@
 安装器会自动完成环境体检、安装 Docker 与 Compose 插件、获取统一镜像并启动面板：
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.3.8/scripts/install.linux.sh" \
+curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.3.9/scripts/install.linux.sh" \
   | sudo bash -s -- --mode docker
 ```
 
@@ -20,7 +20,7 @@ curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.3.8/s
 想先评估机器是否满足条件、不改动系统，可给安装命令加上 `--check`（仅打印体检报告，存在阻塞项时退出码为 1）：
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.3.8/scripts/install.linux.sh" \
+curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.3.9/scripts/install.linux.sh" \
   | sudo bash -s -- --check
 ```
 
@@ -29,12 +29,12 @@ curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.3.8/s
 国内服务器直拉 GHCR 时常出现清单元数据通畅但镜像层下载超时的情况。安装命令自带环境体检，推荐先将指定版本脚本下载到本地并加上 `--network cn` 执行：
 
 ```bash
-tag=v1.3.8
+tag=v1.3.9
 # gh-proxy 不可用时可换 https://ghfast.top/
 curl -fL --retry 3 -o "install-${tag}.sh" \
   "https://gh-proxy.com/https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/${tag}/scripts/install.linux.sh"
 
-# 核对脚本内置版本，应输出 ...:-v1.3.8}}
+# 核对脚本内置版本，应输出 ...:-v1.3.9}}
 grep '^BSP_RELEASE_TAG=' "install-${tag}.sh"
 
 # 国内档位：切换国内 apt 源、提高 SteamCMD 重试次数、优先走 Release 离线镜像包

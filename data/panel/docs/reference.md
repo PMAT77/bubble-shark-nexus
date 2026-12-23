@@ -26,7 +26,7 @@
 | --- | --- | --- |
 | `BSP_INSTALL_MODE` | `auto` | 同 `--mode` |
 | `BSP_NETWORK_PROFILE` | `auto` | 同 `--network` |
-| `BSP_RELEASE_TAG` | `v1.3.8` | 指定安装或升级的目标版本 |
+| `BSP_RELEASE_TAG` | `v1.3.9` | 指定安装或升级的目标版本 |
 | `BSP_PANEL_ENV_PRESET` | `auto` | 内存预设档位：`auto` / `small` / `medium` / `large` / `none` |
 | `INSTALL_STEAMCMD_IMAGE` | `1` | 设 `0` 跳过预拉 SteamCMD 镜像 |
 | `USE_CN_DEBIAN_MIRROR` | `0` | 设 `1` 让 apt 优先使用国内镜像 |
@@ -73,7 +73,7 @@
 
 | 变量 | 默认 | 用途 |
 | --- | --- | --- |
-| `PANEL_IMAGE` | `ghcr.io/pmat77/bubblesharkpanel:v1.3.8` | 统一镜像完整引用（tag 或 digest），自建仓库时设置 |
+| `PANEL_IMAGE` | `ghcr.io/pmat77/bubblesharkpanel:v1.3.9` | 统一镜像完整引用（tag 或 digest），自建仓库时设置 |
 | `BSP_IMAGE_SOURCE` | `auto` | 安装阶段取镜像方式：`auto`（国内档或层不可达走离线包，否则直拉）/ `offline` / `native` |
 | `BSP_FORCE_IMAGE_PULL` | `0` | 设 `1` 时本地已有同名镜像也强制重新拉取 |
 | `DOCKER_PULL_STALL_SECONDS` | `90` | 直拉镜像连续无进度的超时放弃秒数 |

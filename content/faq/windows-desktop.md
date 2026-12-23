@@ -6,17 +6,17 @@ keywords: ["windows","桌面端","安装版","便携版","smartscreen","防火�
 errorCodes: ["DST_CLUSTER_TOKEN_INVALID"]
 relatedDocs: ["docs/install-windows.md"]
 order: 2
-sourceRef: "72040f09a0e8a8fba5c83dc98f04767fe4214185"
+sourceRef: "fd8d711278397273f79cca5cee3ff58581eb776e"
 ---
 
 ### 安装版与便携版
 
-从 [GitHub Releases](https://github.com/PMAT77/bubble-shark-panel/releases/latest)（当前版本 `v1.3.7`）获取发布包：
+从 [GitHub Releases](https://github.com/PMAT77/bubble-shark-panel/releases/latest)（当前版本 `v1.3.8`）获取发布包：
 
 | 版本形态 | 文件名 | 适用场景 | 配置存储位置 | 自动更新 |
 | --- | --- | --- | --- | --- |
-| 安装版 | `BubbleSharkPanel-Setup-1.3.7-x64.exe` | 个人电脑常规安装（单用户免 UAC） | `%AppData%\BubbleSharkPanel\` | 支持面板内下载与安装更新 |
-| 便携版 | `BubbleSharkPanel-Portable-1.3.7-x64.zip` | 解压即用、随身 U 盘或免安装运行 | 程序同级 `portable-data\` | 检查更新后跳转到发布页手动下载 |
+| 安装版 | `BubbleSharkPanel-Setup-1.3.8-x64.exe` | 个人电脑常规安装（单用户免 UAC） | `%AppData%\BubbleSharkPanel\` | 支持面板内下载与安装更新 |
+| 便携版 | `BubbleSharkPanel-Portable-1.3.8-x64.zip` | 解压即用、随身 U 盘或免安装运行 | 程序同级 `portable-data\` | 检查更新后跳转到发布页手动下载 |
 
 ### 首次启动与数据目录
 
@@ -32,7 +32,7 @@ sourceRef: "72040f09a0e8a8fba5c83dc98f04767fe4214185"
 - **局域网共享面板**：在左栏底部「桌面设置 → 局域网共享与访问控制」开启「允许局域网设备访问管理页面」后，首次开启须设置管理员强密码并固定端口（默认 `8888`），重启本地服务生效；开启后页面按需展开「多账号 / 子账号管理」。该开关仅控制网页管理入口，不影响游戏房间联机。
 - **Windows 防火墙**：在「桌面设置 → 网络与桌面运行选项」点击「一键放行（UAC）」为服务端添加入站放行规则。
 - **同机加入与外网联机**：同机游玩可直接点击世界顶栏「复制直连代码」（`c_connect("127.0.0.1", 端口)`）在游戏控制台直连，或通过游戏内局域网列表加入。独立专用服务器公网模式依赖 UDP 端口入站可达（默认主世界 `10999`，洞穴 `11000`）；家庭宽带处于运营商 CGNAT 无公网 IP 时，外网玩家在大厅虽可搜到房间但无法直连，需改用异地虚拟局域网（Tailscale、ZeroTier、Radmin VPN、蒲公英等）、UDP 内网穿透，或具备公网 IP 时在路由器按「外部端口 = 内部端口」转发对应 UDP 端口。
-- **迁移到云服务器**：在世界「概览」或「备份与定时」页导出迁移包后，可按[从其他面板或裸机迁入](https://github.com/PMAT77/bubble-shark-panel/blob/72040f09a0e8a8fba5c83dc98f04767fe4214185/docs/migrate-from-other-panel.md)上传到 Linux / NAS 面板。
+- **迁移到云服务器**：在世界「概览」或「备份与定时」页导出迁移包后，可按[从其他面板或裸机迁入](https://github.com/PMAT77/bubble-shark-panel/blob/fd8d711278397273f79cca5cee3ff58581eb776e/docs/migrate-from-other-panel.md)上传到 Linux / NAS 面板。
 
 ### 已知限制
 

@@ -6,7 +6,7 @@ keywords: ["迁移","存档","备份","mod","cluster.ini","多世界"]
 errorCodes: []
 relatedDocs: ["docs/migrate-from-other-panel.md"]
 order: 11
-sourceRef: "72040f09a0e8a8fba5c83dc98f04767fe4214185"
+sourceRef: "fd8d711278397273f79cca5cee3ff58581eb776e"
 ---
 
 ### 迁移前确认
@@ -26,7 +26,7 @@ sourceRef: "72040f09a0e8a8fba5c83dc98f04767fe4214185"
 | Mod 清单与文件 | 自动写入 Mod 列表；含 Mod 文件的新版完整迁移包会离线恢复文件并校验摘要，缺失文件保持待下载状态由你手动补齐 |
 | 集群令牌 | 按「导入表单填写 ＞ 目标实例已有 ＞ 源存档 ＞ 空」顺序取值，全为空也不阻断导入 |
 | 存档替换 | 自动先建「导入前」备份，再通过原子事务替换 |
-| 安全组 / NAT 端口 | **手工放行**，见[必须开放的端口](https://github.com/PMAT77/bubble-shark-panel/blob/72040f09a0e8a8fba5c83dc98f04767fe4214185/docs/migrate-from-other-panel.md#必须开放的端口) |
+| 安全组 / NAT 端口 | **手工放行**，见[必须开放的端口](https://github.com/PMAT77/bubble-shark-panel/blob/fd8d711278397273f79cca5cee3ff58581eb776e/docs/migrate-from-other-panel.md#必须开放的端口) |
 | 旧面板账号与计划任务 | **不迁移**，需在面板内重新配置 |
 | Docker 与 Native 互转 | **不自动迁移**，需保留数据目录按目标模式重装后手工搬运 |
 
@@ -47,4 +47,4 @@ sourceRef: "72040f09a0e8a8fba5c83dc98f04767fe4214185"
 
 ### 3. 必须开放的端口
 
-默认需在云安全组放行 6 个 UDP 端口（主世界 `10999 / 8766 / 12346`、洞穴 `11000 / 8768 / 12348`）。若机器在 NAT 转发后面，每个端口须单独映射且**外部端口必须等于内部端口**；若平台仅提供随机高位端口，请在「世界设置 → 网络」改为平台分配的端口号。详见[Docker 模式安装 · 必须开放的端口](https://github.com/PMAT77/bubble-shark-panel/blob/72040f09a0e8a8fba5c83dc98f04767fe4214185/docs/install-docker.md#必须开放的端口)。
+默认需在云安全组放行 6 个 UDP 端口（主世界 `10999 / 8766 / 12346`、洞穴 `11000 / 8768 / 12348`）。若机器在 NAT 转发后面，每个端口须单独映射且**外部端口必须等于内部端口**；若平台仅提供随机高位端口，请在「世界设置 → 网络」改为平台分配的端口号。详见[Docker 模式安装 · 必须开放的端口](https://github.com/PMAT77/bubble-shark-panel/blob/fd8d711278397273f79cca5cee3ff58581eb776e/docs/install-docker.md#必须开放的端口)。

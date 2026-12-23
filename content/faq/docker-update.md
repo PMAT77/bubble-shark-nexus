@@ -6,7 +6,7 @@ keywords: ["升级","更新","回滚","数据库","备份"]
 errorCodes: []
 relatedDocs: ["docs/install-docker.md"]
 order: 13
-sourceRef: "72040f09a0e8a8fba5c83dc98f04767fe4214185"
+sourceRef: "fd8d711278397273f79cca5cee3ff58581eb776e"
 ---
 
 在面板「系统设置 → 面板与游戏版本」依次点击「下载更新」与「立即安装」即可升级。下载阶段默认优先使用 Release 离线镜像包（校验 `.sha256`，支持断点续传），失败后回退 GHCR。

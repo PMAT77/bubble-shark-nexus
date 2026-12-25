@@ -11,24 +11,24 @@
 管道安装默认模式为 Docker，安装 Native 模式须显式指定 `--mode native`：
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.3.9/scripts/install.linux.sh" \
+curl -fsSL "https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/v1.4.2/scripts/install.linux.sh" \
   | sudo bash -s -- --mode native
 ```
 
 拉取脚本较慢时，把 `https://raw.githubusercontent.com` 换成 `https://gh-proxy.com/https://raw.githubusercontent.com`。
 
-安装流程：安装系统依赖与 32 位运行库 → 创建 `bsp` 用户并开启 linger → 下载并校验 Native 包（内置 Node 运行时）→ 解压至 `/opt/bubblesharkpanel/releases/v1.3.9` 并原子切换 `current` 符号链接 → 安装 SteamCMD → 生成 `panel.env` → 启动服务并健康检查。
+安装流程：安装系统依赖与 32 位运行库 → 创建 `bsp` 用户并开启 linger → 下载并校验 Native 包（内置 Node 运行时）→ 解压至 `/opt/bubblesharkpanel/releases/v1.4.2` 并原子切换 `current` 符号链接 → 安装 SteamCMD → 生成 `panel.env` → 启动服务并健康检查。
 
 ## 安装（国内服务器）
 
 Native 模式不拉取容器镜像，只需下载安装脚本与 Native Release 包（安装器内置 `gh-proxy.com`、`ghfast.top`、`ghproxy.com` 代理池，全部失败时回退直连）。建议先下载脚本核对版本后安装：
 
 ```bash
-tag=v1.3.9
+tag=v1.4.2
 curl -fL --retry 3 -o "install-${tag}.sh" \
   "https://gh-proxy.com/https://raw.githubusercontent.com/PMAT77/bubble-shark-panel/${tag}/scripts/install.linux.sh"
 
-# 核对脚本内置版本，应输出 ...:-v1.3.9}}
+# 核对脚本内置版本，应输出 ...:-v1.4.2}}
 grep '^BSP_RELEASE_TAG=' "install-${tag}.sh"
 
 # --network cn 临时切换国内 apt 源（失败自动还原），并提高 SteamCMD 重试次数
@@ -43,7 +43,7 @@ sudo env BSP_RELEASE_TAG="${tag}" bash "install-${tag}.sh" --mode native --netwo
 将 `.tar.gz` 与同名 `.sha256` 放在同一目录（或用 `BSP_NATIVE_RELEASE_SHA256` 指定摘要）：
 
 ```bash
-tag=v1.3.9
+tag=v1.4.2
 base="https://gh-proxy.com/https://github.com/PMAT77/bubble-shark-panel/releases/download/${tag}"
 curl -fL --retry 3 -o "bubblesharkpanel-native-${tag}-linux-x64.tar.gz"        "${base}/bubblesharkpanel-native-${tag}-linux-x64.tar.gz"
 curl -fL --retry 3 -o "bubblesharkpanel-native-${tag}-linux-x64.tar.gz.sha256" "${base}/bubblesharkpanel-native-${tag}-linux-x64.tar.gz.sha256"
@@ -90,6 +90,10 @@ sudo bsp doctor
 Native 模式下游戏进程直接监听宿主机端口。除安全组外，6 个 UDP 端口须在平台或路由器逐条映射，且**外部端口必须等于内部端口**（如平台只分配随机高位端口，请在面板「世界设置 → 网络」改为对应公网端口）。分片内部通信端口 `10888` 无需对外开放。
 
 </details>
+
+## 外网联机（EasyTier 插件）
+
+Native 模式下系统服务保持 `NoNewPrivileges=true`，随包附带的「异地组网（EasyTier）」插件默认使用无 TUN 模式运行（无需 root 或 `CAP_NET_ADMIN`）。使用公共发现节点时生成 12 位房间码，填入自建 BGP 中继节点时切换为 `BSP1-` 紧凑邀请码；面板重启或停止时会自动清理直管的 `easytier-core` 子进程。
 
 ## 常见错误
 

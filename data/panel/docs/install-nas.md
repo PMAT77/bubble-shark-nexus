@@ -18,7 +18,7 @@
 services:
   bubbleshark:
     # 默认锁定版本 tag；国内直连 GHCR 较慢时可替换为国内镜像仓库或 :latest
-    image: ghcr.io/pmat77/bubblesharkpanel:v1.3.9
+    image: ghcr.io/pmat77/bubblesharkpanel:v1.4.2
     container_name: bubblesharkpanel
     restart: unless-stopped
     network_mode: host              # 飞牛/群晖/绿联/Unraid 首选；极空间等仅支持 bridge 的平台请注释本行并启用 ports
@@ -91,6 +91,21 @@ docker compose -f docker-compose.nas.yml up -d
 ```
 
 该文件权限为 `0600`，密码不会打印到容器标准输出日志（`docker logs`），避免在 NAS 日志界面明文留存。在 NAS 文件管理或 SSH 中查看该文件完成首次登录；登录并修改密码后，面板会自动删除该凭证文件。
+
+## 升级与数据持久化
+
+### 可选：EasyTier 外网联机与 TUN 增强
+
+面板随包附带「异地组网（EasyTier）」插件（默认停用）。NAS 单容器默认以无 TUN 模式运行，不要求额外容器特权；如需启用标准 TUN 虚拟网卡模式，可在 `docker-compose.nas.yml` 的 `bubbleshark` 服务下追加以下配置后重建容器：
+
+```yaml
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+```
+
+容器启动脚本检测到 `CAP_NET_ADMIN` 时会通过 `setpriv` 将该能力保留给 `PUID` 非 root 进程；未配置时维持零特权降权运行。
 
 ## 升级与数据持久化
 

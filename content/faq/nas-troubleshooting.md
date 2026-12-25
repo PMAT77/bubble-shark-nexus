@@ -6,22 +6,23 @@ keywords: ["nas","升级","eacces","nfs","smb","bridge","psi"]
 errorCodes: ["EACCES","/proc/pressure/memory"]
 relatedDocs: ["docs/install-nas.md"]
 order: 5
-sourceRef: "2710119b3ed7a5c1564ba3b01538584d5d18a010"
+sourceRef: "83d5a666efe970b2011114d82ca5c4318ae0d746"
 ---
 
 ### 升级与数据持久化
 
-1. 在 NAS Docker 管理界面重新拉取目标镜像版本（或执行 `docker compose -f docker-compose.nas.yml pull`）。
-2. 使用完全相同的 `/data` 卷挂载重建容器（`docker compose -f docker-compose.nas.yml up -d`）。
-3. 面板重启时会自动对异常中断的旧实例状态执行静默对账，随后按错峰队列自动拉起开启了「随面板自启」（实例详情 → 实例控制）的游戏实例。
+### 可选：EasyTier 外网联机与 TUN 增强
 
-持久化在 `/data` 中的内容包括：
+面板随包附带「异地组网（EasyTier）」插件（默认停用）。NAS 单容器默认以无 TUN 模式运行，不要求额外容器特权；如需启用标准 TUN 虚拟网卡模式，可在 `docker-compose.nas.yml` 的 `bubbleshark` 服务下追加以下配置后重建容器：
 
-- `/data/panel/bubblesharkpanel.sqlite`：面板数据库与配置；
-- `/data/panel/runtime/` 与 `<dbDir>/cache/`：插件运行时与共享工坊 Mod 块缓存；
-- `/data/instances/<实例ID>/`：各实例游戏文件与集群存档；
-- `/data/backups/`：实例存档备份与数据库快照；
-- `/data/steamcmd/`：SteamCMD 登录状态与同步运行态（重建容器后免重复下载自更新）。
+```yaml
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+```
+
+容器启动脚本检测到 `CAP_NET_ADMIN` 时会通过 `setpriv` 将该能力保留给 `PUID` 非 root 进程；未配置时维持零特权降权运行。
 
 ### 常见故障排查
 

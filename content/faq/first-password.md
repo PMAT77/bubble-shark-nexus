@@ -6,7 +6,7 @@ keywords: ["superadmin","密码","登录","ADMIN_PASSWORD","admin-credentials.tx
 errorCodes: []
 relatedDocs: ["docs/install-docker.md","docs/install-nas.md"]
 order: 6
-sourceRef: "2710119b3ed7a5c1564ba3b01538584d5d18a010"
+sourceRef: "83d5a666efe970b2011114d82ca5c4318ae0d746"
 ---
 
 ### Linux（Docker / Native）

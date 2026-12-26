@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const panel = usePanel()
+const { scrollToAnchor, scheduleScrollTriggerRefresh } = useSmoothAnchor()
 
 const wizardSteps = [
   {
@@ -77,16 +78,15 @@ const stepBarRef = ref<HTMLElement | null>(null)
 
 const currentStage = ref(0)
 const heroStep = ref(1)
-const heroStepLocked = ref(false)
-const heroHovering = ref(false)
 const narrativesVisible = ref(false)
 const stepBarHidden = ref(false)
 const stepBarTop = ref<number | null>(null)
+const stageReady = ref(false)
+const heroHeadStyle = ref<Record<string, string>>({})
 const windowStyle = ref<Record<string, string>>({})
 
 let rafPending = false
 let activeScrollRaf = 0
-let carouselTimer: ReturnType<typeof setInterval> | null = null
 let reducedMotionQuery: MediaQueryList | null = null
 
 function clamp(val: number, min: number, max: number) {
@@ -102,8 +102,19 @@ function easeInOut(t: number) {
 }
 
 function selectWizardStep(step: number) {
-  heroStepLocked.value = true
-  heroStep.value = step
+  const reduced = reducedMotionQuery?.matches ?? false
+  if (!trackRef.value || window.innerWidth < 1024 || reduced) {
+    heroStep.value = step
+    return
+  }
+  const headerEl = document.querySelector('.site-header') as HTMLElement | null
+  const navH = headerEl ? headerEl.offsetHeight : 64
+  const stickyH = stickyRef.value ? stickyRef.value.offsetHeight : window.innerHeight - navH
+  const totalScroll = Math.max(1, trackRef.value.offsetHeight - stickyH)
+  const stepStops: Record<number, number> = { 1: 0, 2: 0.115, 3: 0.195 }
+  const trackTop = trackRef.value.getBoundingClientRect().top + window.scrollY
+  const targetY = trackTop - navH + totalScroll * (stepStops[step] ?? 0)
+  scrollToTargetY(targetY)
 }
 
 function updateScrollEffects() {
@@ -112,6 +123,8 @@ function updateScrollEffects() {
   const isDesktop = window.innerWidth >= 1024
 
   if (!trackRef.value || !wrapRef.value || !stageWindowRef.value || reduced || !isDesktop) {
+    stageReady.value = false
+    heroHeadStyle.value = {}
     windowStyle.value = {}
     stepBarTop.value = null
     stepBarHidden.value = false
@@ -120,29 +133,39 @@ function updateScrollEffects() {
     return
   }
 
-  const rect = trackRef.value.getBoundingClientRect()
-  const stickyHeight = stickyRef.value ? stickyRef.value.offsetHeight : window.innerHeight - 88
-  const totalScroll = Math.max(1, rect.height - stickyHeight)
-  const scrolled = clamp(76 - rect.top, 0, totalScroll)
-  const p = scrolled / totalScroll
-
-  // 舞台在 p = 0 -> 0.18 期间从居中向导平滑变形至右侧多阶段窗口
-  const morphT = easeInOut(clamp(p / 0.18, 0, 1))
-  const wrapW = wrapRef.value.clientWidth
-  const stickyH = wrapRef.value.clientHeight
-
   const headerEl = document.querySelector('.site-header') as HTMLElement | null
   const navH = headerEl ? headerEl.offsetHeight : 64
-  const tourPadTop = tourRef.value ? parseFloat(getComputedStyle(tourRef.value).paddingTop) || 0 : 0
-  const headH = heroHeadRef.value ? heroHeadRef.value.offsetHeight : 280
-  const heroOccupiedTop = navH + tourPadTop + headH
+  const rect = trackRef.value.getBoundingClientRect()
+  const stickyHeight = stickyRef.value ? stickyRef.value.offsetHeight : window.innerHeight - navH
+  const totalScroll = Math.max(1, rect.height - stickyHeight)
+  const scrolled = clamp(navH - rect.top, 0, totalScroll)
+  const p = scrolled / totalScroll
 
-  const availHeroH = clamp(window.innerHeight - heroOccupiedTop - 82, 380, 610)
-  const heroW = Math.min(wrapW, availHeroH * HERO_ASPECT)
+  // 0% -> 24%：首屏标题与居中窗口保持原地不动，从第一像素滚轮即开始切换 01 -> 02 -> 03
+  if (p < 0.08) heroStep.value = 1
+  else if (p < 0.16) heroStep.value = 2
+  else heroStep.value = 3
+
+  // 24% -> 38%：首屏标题上浮淡出，窗口平滑变形平移至右侧多阶段舞台
+  const morphT = easeInOut(clamp((p - 0.24) / 0.14, 0, 1))
+  const headOpacity = clamp(1 - morphT * 1.5, 0, 1)
+  heroHeadStyle.value = {
+    opacity: headOpacity.toFixed(3),
+    transform: `translate3d(0, ${(-morphT * 68).toFixed(2)}px, 0)`,
+    pointerEvents: headOpacity < 0.25 ? 'none' : 'auto'
+  }
+
+  const wrapW = wrapRef.value.clientWidth
+  const stickyH = wrapRef.value.clientHeight
+  const headH = heroHeadRef.value ? heroHeadRef.value.offsetHeight : 280
+
+  const availHeroH = clamp(stickyH - headH - 66, 360, 680)
+  const heroW = Math.min(wrapW * 0.92, 1180, availHeroH * HERO_ASPECT)
   const heroH = heroW / HERO_ASPECT
+  const heroY = headH
 
   const rightMaxW = wrapW * 0.665
-  const rightMaxH = Math.min(760, stickyH - 28)
+  const rightMaxH = Math.min(820, stickyH - 28)
   const splitW = Math.min(rightMaxW, rightMaxH * STAGE_ASPECT)
   const splitH = splitW / STAGE_ASPECT
 
@@ -153,22 +176,23 @@ function updateScrollEffects() {
   const splitCenterY = Math.max(0, (stickyH - splitH) / 2)
 
   const currentX = lerp(centerX, rightX, morphT)
-  const currentY = lerp(0, splitCenterY, morphT)
+  const currentY = lerp(heroY, splitCenterY, morphT)
 
   windowStyle.value = {
     width: `${curW.toFixed(1)}px`,
     height: `${curH.toFixed(1)}px`,
     transform: `translate3d(${currentX.toFixed(2)}px, ${currentY.toFixed(2)}px, 0)`
   }
+  stageReady.value = true
 
-  stepBarTop.value = Math.round(heroH + 14)
-  stepBarHidden.value = p > 0.04
-  narrativesVisible.value = p >= 0.11
+  stepBarTop.value = Math.round(heroY + heroH + 10)
+  stepBarHidden.value = p > 0.255
+  narrativesVisible.value = p >= 0.32
 
-  if (p < 0.145) currentStage.value = 0
-  else if (p < 0.36) currentStage.value = 1
-  else if (p < 0.58) currentStage.value = 2
-  else if (p < 0.80) currentStage.value = 3
+  if (p < 0.36) currentStage.value = 0
+  else if (p < 0.52) currentStage.value = 1
+  else if (p < 0.68) currentStage.value = 2
+  else if (p < 0.84) currentStage.value = 3
   else currentStage.value = 4
 }
 
@@ -212,30 +236,29 @@ function scrollToTargetY(targetY: number) {
 
 function jumpToStage(targetStage: number) {
   if (!trackRef.value || window.innerWidth < 1024) return
-  const stickyH = stickyRef.value ? stickyRef.value.offsetHeight : window.innerHeight - 88
+  const headerEl = document.querySelector('.site-header') as HTMLElement | null
+  const navH = headerEl ? headerEl.offsetHeight : 64
+  const stickyH = stickyRef.value ? stickyRef.value.offsetHeight : window.innerHeight - navH
   const totalScroll = Math.max(1, trackRef.value.offsetHeight - stickyH)
-  const stageStops: Record<number, number> = { 1: 0.25, 2: 0.47, 3: 0.69, 4: 0.90 }
+  const stageStops: Record<number, number> = { 1: 0.44, 2: 0.60, 3: 0.76, 4: 0.92 }
   const trackTop = trackRef.value.getBoundingClientRect().top + window.scrollY
-  const targetY = trackTop - 76 + totalScroll * (stageStops[targetStage] ?? 0.25)
+  const targetY = trackTop - navH + totalScroll * (stageStops[targetStage] ?? 0.44)
   scrollToTargetY(targetY)
 }
 
 onMounted(() => {
   reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  if (!reducedMotionQuery.matches) {
-    carouselTimer = setInterval(() => {
-      if (heroStepLocked.value || heroHovering.value || currentStage.value !== 0) return
-      heroStep.value = (heroStep.value % 3) + 1
-    }, 3500)
-  }
   window.addEventListener('scroll', onScrollOrResize, { passive: true })
   window.addEventListener('resize', onScrollOrResize, { passive: true })
   updateScrollEffects()
-  document.fonts?.ready.then(() => updateScrollEffects())
+  scheduleScrollTriggerRefresh()
+  document.fonts?.ready.then(() => {
+    updateScrollEffects()
+    scheduleScrollTriggerRefresh()
+  })
 })
 
 onBeforeUnmount(() => {
-  if (carouselTimer) clearInterval(carouselTimer)
   if (activeScrollRaf) cancelAnimationFrame(activeScrollRaf)
   window.removeEventListener('scroll', onScrollOrResize)
   window.removeEventListener('resize', onScrollOrResize)
@@ -244,30 +267,38 @@ onBeforeUnmount(() => {
 
 <template>
   <section id="tour" ref="tourRef" class="tour-section">
-    <div id="top" ref="heroHeadRef" class="wrap hero-head">
-      <h1>饥荒联机开服面板，<br />多平台一体托管。</h1>
-      <p class="hero-lead">
-        专为《饥荒联机版》打造的开源开服管理工具，支持 Windows 桌面端、NAS 单容器、Linux Docker 与 Native systemd。
-      </p>
-
-      <div class="hero-cta-row">
-        <NexusSplitDownloadCta size="lg" align="center" />
-      </div>
-
-      <div class="hero-meta-line tabular-nums">
-        <span>当前版本 {{ panel.version }}</span>
-        <span aria-hidden="true">·</span>
-        <span>Windows 10/11 (x64) / Linux / NAS</span>
-        <span aria-hidden="true">·</span>
-        <span>MIT 开源</span>
-        <span aria-hidden="true">·</span>
-        <a :href="panel.demoUrl" target="_blank" rel="noopener noreferrer">在线只读预览 ↗</a>
-      </div>
-    </div>
-
     <div ref="trackRef" class="morph-track">
       <div ref="stickyRef" class="morph-sticky">
-        <div ref="wrapRef" class="wrap morph-wrap">
+        <div ref="wrapRef" :class="['wrap', 'morph-wrap', { 'is-stage-ready': stageReady }]">
+          <div id="top" ref="heroHeadRef" class="hero-head" :style="heroHeadStyle">
+            <h1>饥荒联机开服面板，<br class="hero-title-br" />多平台一体托管。</h1>
+            <p class="hero-lead">
+              专为《饥荒联机版》打造的开源开服管理工具，支持 Windows 桌面端、NAS 单容器、Linux Docker 与 Native systemd。
+            </p>
+
+            <div class="hero-cta-row">
+              <NexusSplitDownloadCta size="lg" align="center" />
+            </div>
+
+            <div class="hero-meta-line tabular-nums">
+              <span>当前版本 {{ panel.version }}</span>
+              <span aria-hidden="true">·</span>
+              <span>Windows 10/11 (x64) / Linux / NAS</span>
+              <span aria-hidden="true">·</span>
+              <span>MIT 开源</span>
+              <span aria-hidden="true">·</span>
+              <a :href="panel.demoUrl" target="_blank" rel="noopener noreferrer">在线只读预览 ↗</a>
+            </div>
+
+            <div class="hero-whatsnew-row">
+              <button type="button" class="hero-whatsnew-pill" @click="scrollToAnchor('#v142')">
+                <span class="nav-feature-dot" aria-hidden="true" />
+                <span>{{ panel.version }} 重大更新：EasyTier 联机开黑 · AI 专家诊断 · MCP · 插件 v2</span>
+                <span aria-hidden="true">↓</span>
+              </button>
+            </div>
+          </div>
+
           <div :class="['tour-narratives', { 'is-visible': narrativesVisible }]" aria-label="核心界面导览">
             <button
               v-for="item in featureStages"
@@ -286,12 +317,10 @@ onBeforeUnmount(() => {
             ref="stageWindowRef"
             class="stage-window"
             :style="windowStyle"
-            @mouseenter="heroHovering = true"
-            @mouseleave="heroHovering = false"
           >
             <div class="win-viewport">
               <div :class="['stage-panel', { 'is-active': currentStage === 0 }]" data-stage="0">
-                <!-- GIF 替换槽：后续录好开服三步动图后，可在此放入 <img> 或 <video> 媒体元素并移除下方静态截图轮播元素 -->
+                <!-- GIF 替换槽：后续录好开服三步动图后，可在此放入 <img> 或 <video> 媒体元素并移除下方静态截图切换元素 -->
                 <div class="hero-wizard-stage" data-gif-slot="hero-3steps">
                   <img
                     v-for="slide in wizardSteps"
@@ -320,8 +349,6 @@ onBeforeUnmount(() => {
             :style="stepBarTop !== null ? { top: `${stepBarTop}px` } : undefined"
             role="group"
             aria-label="开服初始化三步切换"
-            @mouseenter="heroHovering = true"
-            @mouseleave="heroHovering = false"
           >
             <button
               v-for="slide in wizardSteps"

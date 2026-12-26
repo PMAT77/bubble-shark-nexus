@@ -19,6 +19,7 @@ const panel = usePanel()
 const route = useDownloadRoute()
 const installMode = useInstallMode()
 const vueRoute = useRoute()
+const { scrollToAnchor } = useSmoothAnchor()
 
 const menuId = useId()
 const isOpen = ref(false)
@@ -43,11 +44,8 @@ async function jumpToInstallMode(mode: 'nas' | 'docker' | 'native') {
   installMode.value = mode
   closeMenu(false)
   if (vueRoute.path === '/') {
-    const target = document.getElementById('install')
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth' })
-      return
-    }
+    scrollToAnchor('#install')
+    return
   }
   await navigateTo({ path: '/install', query: { mode } })
 }

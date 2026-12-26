@@ -12,15 +12,47 @@ usePageSeo(
   `查看 BubbleSharkPanel 从早期 Beta、v0.24 多世界交互地形图、v1.1.0 NAS 单容器、v1.2.0 Windows 桌面端到 ${panel.version} 正式版的完整版本变更记录。`
 )
 
+const EXCLUDED_HIGHLIGHT_RE = /Emoji|48\s*枚|黑名单|5[34]\s*项|圣诞|商业授权/i
+const CORE_FEATURE_RE = /EasyTier|联机|插件体系\s*v2|MCP|AI\s*日志诊断/i
+
 const entries = computed<ChangelogEntry[]>(() => parseChangelog(changelogRaw))
 const latestEntry = computed(() => entries.value.find(entry => entry.version === panel.version) ?? entries.value[0])
 const latestHighlights = computed(() => {
   if (!latestEntry.value) return []
-  return [
+  const direct = [
     ...latestEntry.value.intro,
     ...latestEntry.value.sections.added,
     ...latestEntry.value.sections.changed
-  ].slice(0, 3)
+  ].filter(line => !EXCLUDED_HIGHLIGHT_RE.test(line))
+  if (direct.length > 0) return direct.slice(0, 3)
+
+  const lines: string[] = []
+  if (latestEntry.value.sections.fixed.length > 0) {
+    lines.push(latestEntry.value.sections.fixed[0]!)
+  }
+  const sameMinor = entries.value.filter(
+    item =>
+      item.major === latestEntry.value!.major &&
+      item.minor === latestEntry.value!.minor &&
+      item.version !== latestEntry.value!.version
+  )
+  for (const sibling of sameMinor) {
+    const rawLines = sibling.sections.added.filter(line => !EXCLUDED_HIGHLIGHT_RE.test(line))
+    if (rawLines.length > 0) {
+      const milestoneLines = [
+        ...rawLines.filter(line => CORE_FEATURE_RE.test(line)),
+        ...rawLines.filter(line => !CORE_FEATURE_RE.test(line))
+      ]
+      for (const item of milestoneLines) {
+        const idx = item.indexOf('：')
+        const brief = idx >= 8 && idx <= 68 ? `${item.slice(0, idx)}。` : item
+        lines.push(`${sibling.version}：${brief}`)
+        if (lines.length >= 4) break
+      }
+      break
+    }
+  }
+  return lines.slice(0, 4)
 })
 
 const activeFilter = ref<SeriesFilter>('all')

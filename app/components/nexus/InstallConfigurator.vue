@@ -29,6 +29,23 @@ const route = useRoute()
 const router = useRouter()
 const network = useDownloadRoute()
 const mode = useInstallMode()
+const { scheduleScrollTriggerRefresh } = useSmoothAnchor()
+
+const rootRef = ref<HTMLElement | null>(null)
+let resizeObserver: ResizeObserver | null = null
+
+onMounted(() => {
+  if (!import.meta.client || !rootRef.value || typeof ResizeObserver === 'undefined') return
+  resizeObserver = new ResizeObserver(() => {
+    scheduleScrollTriggerRefresh()
+  })
+  resizeObserver.observe(rootRef.value)
+})
+
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
+  resizeObserver = null
+})
 
 // Windows 下载链接与校验命令
 const windowsUrls = computed(() => buildWindowsDownloadUrls(panel, network.value))
@@ -135,7 +152,7 @@ const tabs: Array<{ id: DeployMode; label: string }> = [
 </script>
 
 <template>
-  <div>
+  <div ref="rootRef">
     <div class="section-top">
       <h2>按你的设备直接获取</h2>
       <div class="route-switch-inline" role="group" aria-label="安装网络环境">

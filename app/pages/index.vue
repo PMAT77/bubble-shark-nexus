@@ -6,15 +6,17 @@ import { buildWindowsDownloadUrls } from '~~/shared/utils/install-command'
 const panel = usePanel()
 const downloadRoute = useDownloadRoute()
 const installMode = useInstallMode()
+const route = useRoute()
+const { scrollToAnchor } = useSmoothAnchor()
 
 usePageSeo(
   'BubbleSharkPanel | 饥荒联机开服面板，多平台一体托管',
-  `面向《饥荒联机版》（DST）的开源开服管理工具 ${panel.version}，支持 Windows 桌面端、NAS 单容器、Linux Docker 与 Native systemd 多平台托管。`
+  `面向《饥荒联机版》（DST）的开源开服管理工具 ${panel.version}，支持 Windows 桌面端、NAS 单容器、Linux Docker 与 Native systemd，内置 EasyTier 联机开黑、AI 日志诊断、MCP 服务与插件体系 v2。`
 )
 
 const windowsUrls = computed(() => buildWindowsDownloadUrls(panel, downloadRoute.value))
 
-const EXCLUDED_HIGHLIGHT_RE = /Emoji|48\s*枚|黑名单|53\s*项/i
+const EXCLUDED_HIGHLIGHT_RE = /Emoji|48\s*枚|黑名单|5[34]\s*项|圣诞|商业授权/i
 
 function stripMarkdown(text: string): string {
   return text
@@ -26,8 +28,19 @@ function stripMarkdown(text: string): string {
     .trim()
 }
 
-function summarizeRelease(entry: ChangelogEntry): string {
-  const candidates = [
+function shortenHighlight(text: string): string {
+  const clean = text.replace(/[。；;：:]+$/, '')
+  const colonIdx = clean.indexOf('：')
+  if (colonIdx >= 8 && colonIdx <= 68) {
+    return clean.slice(0, colonIdx)
+  }
+  return clean.length > 68 ? `${clean.slice(0, 66)}…` : clean
+}
+
+const CORE_FEATURE_RE = /EasyTier|联机|插件体系\s*v2|MCP|AI\s*日志诊断/i
+
+function pickHighlightCandidates(entry: ChangelogEntry): string[] {
+  const list = [
     ...entry.intro,
     ...entry.sections.added,
     ...entry.sections.changed
@@ -35,18 +48,44 @@ function summarizeRelease(entry: ChangelogEntry): string {
     .map(stripMarkdown)
     .filter(item => item.length > 0 && !EXCLUDED_HIGHLIGHT_RE.test(item))
 
+  return [
+    ...list.filter(item => CORE_FEATURE_RE.test(item)),
+    ...list.filter(item => !CORE_FEATURE_RE.test(item))
+  ]
+}
+
+function summarizeRelease(entry: ChangelogEntry, allEntries: ChangelogEntry[]): string {
+  let candidates = pickHighlightCandidates(entry)
+  let fromMinorBase = false
+
+  if (candidates.length === 0) {
+    const sameMinor = allEntries.filter(
+      item => item.major === entry.major && item.minor === entry.minor && item.version !== entry.version
+    )
+    for (const sibling of sameMinor) {
+      const siblingCandidates = pickHighlightCandidates(sibling)
+      if (siblingCandidates.length > 0) {
+        candidates = siblingCandidates
+        fromMinorBase = true
+        break
+      }
+    }
+  }
+
   if (candidates.length === 0) {
     return '持续优化多世界配置、安装体检与跨平台稳定性。'
   }
 
   const parts: string[] = []
   let totalLen = 0
+  const maxParts = fromMinorBase ? 3 : 2
+  const maxLen = fromMinorBase ? 116 : 92
   for (const item of candidates) {
-    const clean = item.replace(/[。；;]+$/, '')
-    const short = clean.length > 76 ? `${clean.slice(0, 74)}…` : clean
+    const short = shortenHighlight(item)
+    if (!short || parts.includes(short)) continue
     parts.push(short)
     totalLen += short.length
-    if (parts.length >= 2 || totalLen >= 92) break
+    if (parts.length >= maxParts || totalLen >= maxLen) break
   }
   return `${parts.join('；')}。`
 }
@@ -74,7 +113,7 @@ const timelineReleases = computed(() => {
   return picked.map(entry => ({
     version: entry.version,
     date: entry.date,
-    summary: summarizeRelease(entry)
+    summary: summarizeRelease(entry, stableEntries)
   }))
 })
 
@@ -112,18 +151,29 @@ function onTimelineScroll() {
 
 function jumpToDockerInstall() {
   installMode.value = 'docker'
-  const sec = document.getElementById('install')
-  if (sec) sec.scrollIntoView({ behavior: 'smooth' })
+  scrollToAnchor('#install')
 }
+
+let hashTimer: ReturnType<typeof setTimeout> | null = null
 
 onMounted(() => {
   reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
   window.addEventListener('scroll', onTimelineScroll, { passive: true })
   window.addEventListener('resize', onTimelineScroll, { passive: true })
   updateTimelineProgress()
+
+  if (route.hash) {
+    nextTick(() => {
+      hashTimer = setTimeout(() => {
+        hashTimer = null
+        scrollToAnchor(route.hash)
+      }, 120)
+    })
+  }
 })
 
 onBeforeUnmount(() => {
+  if (hashTimer) clearTimeout(hashTimer)
   if (timelineRaf) cancelAnimationFrame(timelineRaf)
   window.removeEventListener('scroll', onTimelineScroll)
   window.removeEventListener('resize', onTimelineScroll)
@@ -133,6 +183,10 @@ onBeforeUnmount(() => {
 <template>
   <div>
     <NexusHeroTourStage />
+
+    <NexusTunnelBridgeStage />
+
+    <NexusSmartEcosystemDeck />
 
     <section id="install" class="install-section">
       <div class="wrap">

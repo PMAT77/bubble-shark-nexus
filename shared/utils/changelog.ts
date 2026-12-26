@@ -94,13 +94,13 @@ export function parseChangelog(markdown: string): ChangelogEntry[] {
       continue
     }
 
-    if (trimmed.startsWith('- ')) {
-      const text = trimmed.slice(2).trim()
-      current.sections[activeSection.key].push(activeSection.prefix ? `${activeSection.prefix}${text}` : text)
-    } else if (/^\s{2,}- /.test(rawLine) && current.sections[activeSection.key].length > 0) {
+    if (/^\s{2,}- /.test(rawLine) && current.sections[activeSection.key].length > 0) {
       const subText = trimmed.slice(2).trim()
       const list = current.sections[activeSection.key]
       list[list.length - 1] += `（${subText}）`
+    } else if (trimmed.startsWith('- ')) {
+      const text = trimmed.slice(2).trim()
+      current.sections[activeSection.key].push(activeSection.prefix ? `${activeSection.prefix}${text}` : text)
     } else if (/^\s{2,}\S/.test(rawLine) && current.sections[activeSection.key].length > 0) {
       const list = current.sections[activeSection.key]
       list[list.length - 1] += ` ${trimmed}`
